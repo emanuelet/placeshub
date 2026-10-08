@@ -105,3 +105,71 @@ it("deletes an owned snapshot and rejects malformed identifiers before opening a
 	).toBe(404);
 	expect(getDb).not.toHaveBeenCalled();
 });
+
+const collectionId = "20000000-0000-4000-8000-000000000001";
+const placeA = "30000000-0000-4000-8000-000000000001";
+
+function mockSnapshotDb(rows: { place: Record<string, unknown> }[]) {
+	const inserted = vi.fn();
+	getDb.mockReturnValue({
+		client: { end },
+		db: {
+			select: () => ({
+				from: (table: unknown) => ({
+					where: async () => [{ id: collectionId, slug: "trip" }],
+					innerJoin: () => ({
+						where: (predicate: Parameters<PgDialect["sqlToQuery"]>[0]) => {
+							where(new PgDialect().sqlToQuery(predicate));
+							return { orderBy: async () => rows };
+						},
+					}),
+					table,
+				}),
+			}),
+			insert: () => ({
+				values: (values: unknown) => {
+					inserted(values);
+					return { returning: async () => [{ slug: "trip-x" }] };
+				},
+			}),
+		},
+	});
+	return inserted;
+}
+
+const post = (body: unknown) =>
+	shares.request(
+		"/",
+		{
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify(body),
+		},
+		{ DATABASE_URL: "unused" },
+	);
+
+it("limits a snapshot to the requested places within the collection", async () => {
+	const inserted = mockSnapshotDb([
+		{ place: { id: placeA, name: "A", lat: 1, lng: 2 } },
+	]);
+	const response = await post({ collectionId, placeIds: [placeA] });
+	expect(response.status).toBe(201);
+	const query = where.mock.calls[0][0];
+	expect(query.sql).toContain("in (");
+	expect(query.params).toEqual([collectionId, placeA]);
+	expect(inserted.mock.calls[0][0].placesSnapshot).toHaveLength(1);
+});
+
+it("rejects a subset that matches no places in the collection", async () => {
+	const inserted = mockSnapshotDb([]);
+	const response = await post({ collectionId, placeIds: [placeA] });
+	expect(response.status).toBe(400);
+	expect(inserted).not.toHaveBeenCalled();
+});
+
+it("rejects malformed or empty place id lists before opening a database", async () => {
+	getDb.mockClear();
+	expect((await post({ collectionId, placeIds: ["nope"] })).status).toBe(400);
+	expect((await post({ collectionId, placeIds: [] })).status).toBe(400);
+	expect(getDb).not.toHaveBeenCalled();
+});

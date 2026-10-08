@@ -4,7 +4,7 @@ import {
 	places,
 	shares,
 } from "@placeshub/db/schema";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { getDb } from "../lib/db";
@@ -13,6 +13,7 @@ import { type AuthEnv, auth } from "../middleware/auth";
 const sharesRouter = new Hono<AuthEnv>();
 const createShareSchema = z.object({
 	collectionId: z.uuid(),
+	placeIds: z.array(z.uuid()).min(1).max(5000).optional(),
 	includeNotes: z.boolean().optional(),
 	expiresAt: z.iso.datetime().nullable().optional(),
 });
@@ -71,7 +72,12 @@ sharesRouter.post("/", auth, async (c) => {
 	const parsed = createShareSchema.safeParse(await c.req.json());
 	if (!parsed.success)
 		return c.json({ error: "invalid snapshot request" }, 400);
-	const { collectionId, includeNotes = false, expiresAt = null } = parsed.data;
+	const {
+		collectionId,
+		placeIds,
+		includeNotes = false,
+		expiresAt = null,
+	} = parsed.data;
 	const expiration = expiresAt ? new Date(expiresAt) : null;
 	if (expiration && expiration <= new Date()) {
 		return c.json({ error: "expiration must be in the future" }, 400);
@@ -99,8 +105,17 @@ sharesRouter.post("/", auth, async (c) => {
 			})
 			.from(collectionPlaces)
 			.innerJoin(places, eq(collectionPlaces.placeId, places.id))
-			.where(eq(collectionPlaces.collectionId, collectionId))
+			.where(
+				and(
+					eq(collectionPlaces.collectionId, collectionId),
+					placeIds ? inArray(collectionPlaces.placeId, placeIds) : undefined,
+				),
+			)
 			.orderBy(collectionPlaces.sortOrder);
+
+		if (placeIds && collectionPlacesList.length === 0) {
+			return c.json({ error: "no matching places in collection" }, 400);
+		}
 
 		const placesSnapshot = collectionPlacesList.map((cp) => {
 			const entry: Record<string, unknown> = {

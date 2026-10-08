@@ -37,3 +37,25 @@ it("creates a snapshot that expires in three days", async () => {
 	expect(expiresAt).toBeGreaterThanOrEqual(now + 3 * 86_400_000);
 	expect(expiresAt).toBeLessThan(now + 3 * 86_400_000 + 1_000);
 });
+
+it("shares only the selected places when place ids are given", async () => {
+	createShare.mockReset().mockResolvedValue({ share: { slug: "subset" } });
+	render(
+		<SnapshotDialog
+			collectionId="collection-1"
+			placeIds={["place-1", "place-2"]}
+			onClose={vi.fn()}
+		/>,
+	);
+	expect(screen.getByText(/view 2 selected places/)).toBeInTheDocument();
+	fireEvent.click(screen.getByRole("button", { name: "Create snapshot" }));
+
+	await waitFor(() =>
+		expect(createShare).toHaveBeenCalledWith(
+			expect.objectContaining({
+				collectionId: "collection-1",
+				placeIds: ["place-1", "place-2"],
+			}),
+		),
+	);
+});

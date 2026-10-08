@@ -24,6 +24,7 @@ export function useCreateShare() {
 	return useMutation({
 		mutationFn: (body: {
 			collectionId: string;
+			placeIds?: string[];
 			includeNotes?: boolean;
 			expiresAt?: string | null;
 		}) => api.post<{ share: Share }>("/shares", body),

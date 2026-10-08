@@ -4,6 +4,7 @@ import {
 	ArrowRightLeft,
 	Ellipsis,
 	Pencil,
+	Pentagon,
 	Plus,
 	Share2,
 	Trash2,
@@ -23,6 +24,7 @@ import {
 } from "@/hooks/useCollections";
 import { useSavedPlaceSearch } from "@/hooks/useSavedPlaceSearch";
 import { useAuth } from "@/lib/auth";
+import { placesInShapes } from "@/lib/geo";
 import { type MapPlace, toMapPlace, useMapManager } from "@/lib/mapContext";
 
 export const Route = createFileRoute("/collections/$collectionId")({
@@ -39,12 +41,23 @@ function CollectionDetail() {
 	const bulkRemove = useBulkRemovePlacesFromCollection();
 	const updateCollection = useUpdateCollection();
 	const deleteCollection = useDeleteCollection();
-	const { setPlaces, setOnPlaceClick, setSelectedPlaceId, flyTo } =
-		useMapManager();
+	const {
+		setPlaces,
+		setOnPlaceClick,
+		setSelectedPlaceId,
+		flyTo,
+		startDraw,
+		clearDraw,
+		setOnShapesChange,
+	} = useMapManager();
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [checkedIds, setCheckedIds] = useState<string[]>([]);
 	const [moveIds, setMoveIds] = useState<string[] | null>(null);
+	const [snapshotPlaceIds, setSnapshotPlaceIds] = useState<string[] | null>(
+		null,
+	);
 	const [showSnapshotDialog, setShowSnapshotDialog] = useState(false);
+	const [drawnShapeCount, setDrawnShapeCount] = useState(0);
 	const [showAddForm, setShowAddForm] = useState(false);
 	const [editingTitle, setEditingTitle] = useState(false);
 	const [title, setTitle] = useState("");
@@ -56,6 +69,21 @@ function CollectionDetail() {
 	const collection = data?.collection;
 	const collectionPlaces = savedSearch.search.data?.places ?? [];
 	const selected = collectionPlaces.find((place) => place.id === selectedId);
+	const collectionPlacesRef = useRef(collectionPlaces);
+	collectionPlacesRef.current = collectionPlaces;
+
+	useEffect(() => {
+		setOnShapesChange((shapes) => {
+			setDrawnShapeCount(shapes.length);
+			if (shapes.length > 0) {
+				setCheckedIds(placesInShapes(collectionPlacesRef.current, shapes));
+			}
+		});
+		return () => {
+			setOnShapesChange(null);
+			clearDraw();
+		};
+	}, [setOnShapesChange, clearDraw]);
 
 	useEffect(() => {
 		const mapPlaces: MapPlace[] = (
@@ -336,6 +364,23 @@ function CollectionDetail() {
 							<Share2 className="h-4 w-4" aria-hidden="true" />
 							Share snapshot
 						</button>
+						<button
+							type="button"
+							onClick={startDraw}
+							className="ui-button ui-button-secondary gap-1"
+						>
+							<Pentagon className="h-4 w-4" aria-hidden="true" />
+							Select by area
+						</button>
+						{drawnShapeCount > 0 && (
+							<button
+								type="button"
+								onClick={clearDraw}
+								className="ui-button ui-button-secondary gap-1"
+							>
+								Clear area
+							</button>
+						)}
 					</div>
 				</div>
 
@@ -391,10 +436,14 @@ function CollectionDetail() {
 						}}
 					/>
 				)}
-				{showSnapshotDialog && (
+				{(showSnapshotDialog || snapshotPlaceIds) && (
 					<SnapshotDialog
 						collectionId={collectionId}
-						onClose={() => setShowSnapshotDialog(false)}
+						placeIds={snapshotPlaceIds ?? undefined}
+						onClose={() => {
+							setShowSnapshotDialog(false);
+							setSnapshotPlaceIds(null);
+						}}
 					/>
 				)}
 				{(actionError || removePlace.error || bulkRemove.error) && (
@@ -406,60 +455,72 @@ function CollectionDetail() {
 				)}
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<h3 className="font-semibold">Places ({collectionPlaces.length})</h3>
-					{manual && checkedIds.length > 0 && (
+					{checkedIds.length > 0 && (
 						<div className="flex flex-wrap gap-1">
 							<button
 								type="button"
 								className="ui-button ui-button-secondary gap-1"
-								onClick={() => setMoveIds([...checkedIds])}
+								onClick={() => setSnapshotPlaceIds([...checkedIds])}
 							>
-								<ArrowRightLeft className="h-4 w-4" aria-hidden="true" /> Move
-								selected ({checkedIds.length})
+								<Share2 className="h-4 w-4" aria-hidden="true" /> Share selected
+								({checkedIds.length})
 							</button>
-							<button
-								type="button"
-								className="ui-button ui-button-danger gap-1"
-								disabled={bulkRemove.isPending}
-								onClick={async () => {
-									if (
-										!window.confirm(
-											`Remove ${checkedIds.length} places from “${collection.title}”? Saved places will remain available.`,
-										)
-									)
-										return;
-									setActionError("");
-									try {
-										for (
-											let offset = 0;
-											offset < checkedIds.length;
-											offset += 100
-										) {
-											await bulkRemove.mutateAsync({
-												collectionId,
-												placeIds: checkedIds.slice(offset, offset + 100),
-											});
-										}
-										if (selectedId && checkedIds.includes(selectedId)) {
-											setSelectedId(null);
-											setSelectedPlaceId(null);
-										}
-										setCheckedIds([]);
-									} catch (reason) {
-										setActionError(
-											reason instanceof Error
-												? reason.message
-												: "Couldn't remove places",
-										);
-									}
-								}}
-							>
-								<Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
-								selected ({checkedIds.length})
-							</button>
+							{manual && (
+								<>
+									<button
+										type="button"
+										className="ui-button ui-button-secondary gap-1"
+										onClick={() => setMoveIds([...checkedIds])}
+									>
+										<ArrowRightLeft className="h-4 w-4" aria-hidden="true" />{" "}
+										Move selected ({checkedIds.length})
+									</button>
+									<button
+										type="button"
+										className="ui-button ui-button-danger gap-1"
+										disabled={bulkRemove.isPending}
+										onClick={async () => {
+											if (
+												!window.confirm(
+													`Remove ${checkedIds.length} places from “${collection.title}”? Saved places will remain available.`,
+												)
+											)
+												return;
+											setActionError("");
+											try {
+												for (
+													let offset = 0;
+													offset < checkedIds.length;
+													offset += 100
+												) {
+													await bulkRemove.mutateAsync({
+														collectionId,
+														placeIds: checkedIds.slice(offset, offset + 100),
+													});
+												}
+												if (selectedId && checkedIds.includes(selectedId)) {
+													setSelectedId(null);
+													setSelectedPlaceId(null);
+												}
+												setCheckedIds([]);
+											} catch (reason) {
+												setActionError(
+													reason instanceof Error
+														? reason.message
+														: "Couldn't remove places",
+												);
+											}
+										}}
+									>
+										<Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
+										selected ({checkedIds.length})
+									</button>
+								</>
+							)}
 						</div>
 					)}
 				</div>
-				{manual && collectionPlaces.length > 0 && (
+				{collectionPlaces.length > 0 && (
 					<label className="flex min-h-10 items-center gap-2 text-sm">
 						<input
 							type="checkbox"
@@ -490,21 +551,19 @@ function CollectionDetail() {
 							key={cp.id}
 							className={`ui-list-item flex w-full min-w-0 items-start gap-2 rounded-control border bg-surface p-3 ${selectedId === cp.id ? "border-primary bg-muted" : ""}`}
 						>
-							{manual && (
-								<input
-									type="checkbox"
-									className="mt-2 shrink-0"
-									aria-label={`Select ${cp.name}`}
-									checked={checkedIds.includes(cp.id)}
-									onChange={(event) =>
-										setCheckedIds((previous) =>
-											event.target.checked
-												? [...previous, cp.id]
-												: previous.filter((id) => id !== cp.id),
-										)
-									}
-								/>
-							)}
+							<input
+								type="checkbox"
+								className="mt-2 shrink-0"
+								aria-label={`Select ${cp.name}`}
+								checked={checkedIds.includes(cp.id)}
+								onChange={(event) =>
+									setCheckedIds((previous) =>
+										event.target.checked
+											? [...previous, cp.id]
+											: previous.filter((id) => id !== cp.id),
+									)
+								}
+							/>
 							<div className="min-w-0 flex-1">
 								<button
 									type="button"

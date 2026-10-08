@@ -3,9 +3,11 @@ import { useCreateShare } from "@/hooks/useShares";
 
 export function SnapshotDialog({
 	collectionId,
+	placeIds,
 	onClose,
 }: {
 	collectionId: string;
+	placeIds?: string[];
 	onClose: () => void;
 }) {
 	const createShare = useCreateShare();
@@ -39,6 +41,7 @@ export function SnapshotDialog({
 		try {
 			const { share } = await createShare.mutateAsync({
 				collectionId,
+				placeIds,
 				expiresAt: expiration?.toISOString() ?? null,
 			});
 			setShareUrl(`${window.location.origin}/share/${share.slug}`);
@@ -89,7 +92,9 @@ export function SnapshotDialog({
 							Create snapshot
 						</h2>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Anyone with this link can view this collection snapshot.
+							{placeIds
+								? `Anyone with this link can view ${placeIds.length} selected ${placeIds.length === 1 ? "place" : "places"}.`
+								: "Anyone with this link can view this collection snapshot."}
 						</p>
 					</div>
 					{(error || createShare.error) && (

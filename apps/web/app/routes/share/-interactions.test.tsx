@@ -31,6 +31,9 @@ vi.mock("@/lib/mapContext", () => ({
 	useMapManager: () => ({
 		setPlaces,
 		setOnPlaceClick: vi.fn(),
+		startDraw: vi.fn(),
+		clearDraw: vi.fn(),
+		setOnShapesChange: vi.fn(),
 		setSelectedPlaceId: vi.fn(),
 		flyTo,
 	}),

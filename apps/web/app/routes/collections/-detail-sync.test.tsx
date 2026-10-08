@@ -1,15 +1,29 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { synced, bulkRemove, movePlaces, rename, deleteCollection } = vi.hoisted(
-	() => ({
-		synced: { current: true },
-		bulkRemove: vi.fn(),
-		movePlaces: vi.fn(),
-		rename: vi.fn(),
-		deleteCollection: vi.fn(),
-	}),
-);
+const {
+	synced,
+	bulkRemove,
+	movePlaces,
+	rename,
+	deleteCollection,
+	shapesHandler,
+	startDraw,
+} = vi.hoisted(() => ({
+	synced: { current: true },
+	shapesHandler: { current: null as ((shapes: unknown[]) => void) | null },
+	startDraw: vi.fn(),
+	bulkRemove: vi.fn(),
+	movePlaces: vi.fn(),
+	rename: vi.fn(),
+	deleteCollection: vi.fn(),
+}));
 
 vi.mock("@tanstack/react-router", () => ({
 	createFileRoute: () => (options: { component: unknown }) => ({
@@ -147,6 +161,11 @@ vi.mock("@/lib/mapContext", () => ({
 	useMapManager: () => ({
 		setPlaces: vi.fn(),
 		setOnPlaceClick: vi.fn(),
+		startDraw,
+		clearDraw: vi.fn(),
+		setOnShapesChange: (handler: ((shapes: unknown[]) => void) | null) => {
+			shapesHandler.current = handler;
+		},
 		setSelectedPlaceId: vi.fn(),
 		flyTo: vi.fn(),
 	}),
@@ -178,7 +197,16 @@ describe("collection interactions", () => {
 		expect(
 			screen.queryByRole("button", { name: "Add place" }),
 		).not.toBeInTheDocument();
-		expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+		fireEvent.click(screen.getByRole("checkbox", { name: "Select Cafe" }));
+		expect(
+			screen.getByRole("button", { name: "Share selected (1)" }),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: /Move selected/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: /Remove selected/ }),
+		).not.toBeInTheDocument();
 		expect(
 			screen.queryByRole("button", { name: "Rename" }),
 		).not.toBeInTheDocument();
@@ -264,6 +292,43 @@ describe("collection interactions", () => {
 			expect(deleteCollection).toHaveBeenCalledWith("collection-1"),
 		);
 		vi.unstubAllGlobals();
+	});
+
+	it("selects the places inside a drawn area and shares only those", () => {
+		const Detail = (Route as unknown as { component: React.ComponentType })
+			.component;
+		render(<Detail />);
+		fireEvent.click(screen.getByRole("button", { name: "Select by area" }));
+		expect(startDraw).toHaveBeenCalled();
+
+		const box = (west: number, east: number) => ({
+			type: "Feature",
+			properties: {},
+			geometry: {
+				type: "Polygon",
+				coordinates: [
+					[
+						[west, 0],
+						[east, 0],
+						[east, 3],
+						[west, 3],
+						[west, 0],
+					],
+				],
+			},
+		});
+		act(() => shapesHandler.current?.([box(10, 11)]));
+		expect(
+			screen.queryByRole("button", { name: /Share selected/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Clear area" }),
+		).toBeInTheDocument();
+
+		act(() => shapesHandler.current?.([box(1, 3)]));
+		expect(screen.getByRole("checkbox", { name: "Select Cafe" })).toBeChecked();
+		fireEvent.click(screen.getByRole("button", { name: "Share selected (1)" }));
+		expect(screen.getByText(/view 1 selected place\./)).toBeInTheDocument();
 	});
 
 	it("removes selected memberships in bulk from manual collections only", async () => {
