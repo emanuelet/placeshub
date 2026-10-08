@@ -11,16 +11,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const {
 	synced,
 	bulkRemove,
+	removeOne,
 	movePlaces,
 	rename,
 	deleteCollection,
 	shapesHandler,
+	drawingHandler,
+	cancelDraw,
 	startDraw,
 } = vi.hoisted(() => ({
 	synced: { current: true },
 	shapesHandler: { current: null as ((shapes: unknown[]) => void) | null },
 	startDraw: vi.fn(),
+	cancelDraw: vi.fn(),
+	drawingHandler: { current: null as ((drawing: boolean) => void) | null },
 	bulkRemove: vi.fn(),
+	removeOne: vi.fn(),
 	movePlaces: vi.fn(),
 	rename: vi.fn(),
 	deleteCollection: vi.fn(),
@@ -88,7 +94,11 @@ vi.mock("@/hooks/useCollections", () => ({
 		isLoading: false,
 		error: null,
 	}),
-	useRemovePlaceFromCollection: () => ({ mutate: vi.fn(), isError: false }),
+	useRemovePlaceFromCollection: () => ({
+		mutateAsync: removeOne,
+		isPending: false,
+		error: null,
+	}),
 	useBulkRemovePlacesFromCollection: () => ({
 		mutateAsync: bulkRemove,
 		isPending: false,
@@ -164,6 +174,10 @@ vi.mock("@/lib/mapContext", () => ({
 		setOnPlaceClick: vi.fn(),
 		startDraw,
 		clearDraw: vi.fn(),
+		cancelDraw,
+		setOnDrawingChange: (handler: ((drawing: boolean) => void) | null) => {
+			drawingHandler.current = handler;
+		},
 		setOnShapesChange: (handler: ((shapes: unknown[]) => void) | null) => {
 			shapesHandler.current = handler;
 		},
@@ -177,6 +191,7 @@ import { Route } from "./$collectionId";
 describe("collection interactions", () => {
 	beforeEach(() => {
 		synced.current = true;
+		removeOne.mockReset().mockResolvedValue({});
 		bulkRemove.mockReset().mockResolvedValue({ removedCount: 1 });
 		movePlaces.mockReset().mockResolvedValue({ movedCount: 1, addedCount: 1 });
 		rename.mockReset().mockResolvedValue({ collection: { title: "Changed" } });
@@ -303,6 +318,16 @@ describe("collection interactions", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Select by area" }));
 		expect(startDraw).toHaveBeenCalled();
 
+		act(() => drawingHandler.current?.(true));
+		const active = screen.getByRole("button", { name: /Drawing/ });
+		expect(active).toHaveAttribute("aria-pressed", "true");
+		fireEvent.click(active);
+		expect(cancelDraw).toHaveBeenCalled();
+		act(() => drawingHandler.current?.(false));
+		expect(
+			screen.getByRole("button", { name: "Select by area" }),
+		).toHaveAttribute("aria-pressed", "false");
+
 		const box = (west: number, east: number) => ({
 			type: "Feature",
 			properties: {},
@@ -351,6 +376,30 @@ describe("collection interactions", () => {
 			expect(bulkRemove).toHaveBeenCalledWith({
 				collectionId: "collection-1",
 				placeIds: ["place-1"],
+			}),
+		);
+	});
+
+	it("confirms before removing a single place", async () => {
+		synced.current = false;
+		const Detail = (Route as unknown as { component: React.ComponentType })
+			.component;
+		render(<Detail />);
+		fireEvent.click(screen.getByRole("button", { name: "Actions for Cafe" }));
+		fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		expect(removeOne).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole("button", { name: "Actions for Cafe" }));
+		fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+		fireEvent.click(
+			within(screen.getByRole("dialog")).getByRole("button", {
+				name: "Remove",
+			}),
+		);
+		await waitFor(() =>
+			expect(removeOne).toHaveBeenCalledWith({
+				collectionId: "collection-1",
+				placeId: "place-1",
 			}),
 		);
 	});

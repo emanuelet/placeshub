@@ -33,6 +33,8 @@ vi.mock("@/lib/mapContext", () => ({
 		setOnPlaceClick: vi.fn(),
 		startDraw: vi.fn(),
 		clearDraw: vi.fn(),
+		cancelDraw: vi.fn(),
+		setOnDrawingChange: vi.fn(),
 		setOnShapesChange: vi.fn(),
 		setSelectedPlaceId: vi.fn(),
 		flyTo,

@@ -10,6 +10,13 @@ vi.mock("../../../api/src/middleware/auth", () => ({
 	},
 }));
 
+vi.mock("../../../api/src/lib/db", () => ({
+	getDb: () => ({
+		db: { execute: async () => [{ attempts: 1 }] },
+		client: { end: async () => {} },
+	}),
+}));
+
 import { places } from "../../../api/src/routes/places";
 
 function search(query: string, key?: string) {
@@ -92,7 +99,7 @@ describe("Google Places search API", () => {
 		const response = await search("coffee", "secret-key");
 		expect(response.status).toBe(502);
 		expect(await response.json()).toEqual({
-			error: "Google Places search failed",
+			error: "Google Places request failed (403)",
 		});
 	});
 });

@@ -16,11 +16,22 @@ export function ConfirmDialog({
 	onCancel: () => void;
 }) {
 	const headingId = useId();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		if (!dialog) return;
+		if (!dialog.open && typeof dialog.showModal === "function")
+			dialog.showModal();
+		else dialog.setAttribute("open", "");
+		return () => {
+			if (dialog.open && typeof dialog.close === "function") dialog.close();
+		};
+	}, []);
 	const cancelRef = useRef<HTMLButtonElement>(null);
 	useEffect(() => cancelRef.current?.focus(), []);
 	return (
 		<dialog
-			open
+			ref={dialogRef}
 			aria-labelledby={headingId}
 			className="ui-panel fixed inset-0 m-auto w-[min(26rem,calc(100vw-2rem))] p-5 text-foreground backdrop:bg-black/60"
 			onCancel={(event) => {

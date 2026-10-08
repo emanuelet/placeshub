@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCreateShare } from "@/hooks/useShares";
 
 export function SnapshotDialog({
@@ -11,6 +11,17 @@ export function SnapshotDialog({
 	onClose: () => void;
 }) {
 	const createShare = useCreateShare();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		if (!dialog) return;
+		if (!dialog.open && typeof dialog.showModal === "function")
+			dialog.showModal();
+		else dialog.setAttribute("open", "");
+		return () => {
+			if (dialog.open && typeof dialog.close === "function") dialog.close();
+		};
+	}, []);
 	const [expirationOption, setExpirationOption] = useState("never");
 	const [customExpiration, setCustomExpiration] = useState("");
 	const [shareUrl, setShareUrl] = useState("");
@@ -54,9 +65,9 @@ export function SnapshotDialog({
 
 	return (
 		<dialog
-			open
+			ref={dialogRef}
 			aria-labelledby="snapshot-dialog-heading"
-			className="ui-panel fixed inset-0 m-auto w-[min(32rem,calc(100vw-2rem))] p-5 text-foreground backdrop:bg-black/60"
+			className="ui-panel fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto p-5 text-foreground backdrop:bg-black/60"
 			onCancel={(event) => {
 				event.preventDefault();
 				onClose();

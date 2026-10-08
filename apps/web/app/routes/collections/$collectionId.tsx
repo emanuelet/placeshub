@@ -8,6 +8,7 @@ import {
 	Plus,
 	Share2,
 	Trash2,
+	X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AddPlaceForm } from "@/components/AddPlaceForm";
@@ -49,6 +50,8 @@ function CollectionDetail() {
 		setSelectedPlaceId,
 		flyTo,
 		startDraw,
+		cancelDraw,
+		setOnDrawingChange,
 		clearDraw,
 		setOnShapesChange,
 	} = useMapManager();
@@ -59,6 +62,7 @@ function CollectionDetail() {
 		null,
 	);
 	const [showSnapshotDialog, setShowSnapshotDialog] = useState(false);
+	const [drawing, setDrawing] = useState(false);
 	const [drawnShapeCount, setDrawnShapeCount] = useState(0);
 	const [showAddForm, setShowAddForm] = useState(false);
 	const [editingTitle, setEditingTitle] = useState(false);
@@ -79,6 +83,14 @@ function CollectionDetail() {
 	const selected = collectionPlaces.find((place) => place.id === selectedId);
 	const collectionPlacesRef = useRef(collectionPlaces);
 	collectionPlacesRef.current = collectionPlaces;
+
+	useEffect(() => {
+		setOnDrawingChange(setDrawing);
+		return () => {
+			setOnDrawingChange(null);
+			cancelDraw();
+		};
+	}, [setOnDrawingChange, cancelDraw]);
 
 	useEffect(() => {
 		setOnShapesChange((shapes) => {
@@ -377,11 +389,12 @@ function CollectionDetail() {
 						</button>
 						<button
 							type="button"
-							onClick={startDraw}
-							className="ui-button ui-button-secondary gap-1"
+							aria-pressed={drawing}
+							onClick={drawing ? cancelDraw : startDraw}
+							className={`ui-button gap-1 ${drawing ? "ui-button-primary" : "ui-button-secondary"}`}
 						>
 							<Pentagon className="h-4 w-4" aria-hidden="true" />
-							Select by area
+							{drawing ? "Drawing… (click to cancel)" : "Select by area"}
 						</button>
 						{drawnShapeCount > 0 && (
 							<button
@@ -389,6 +402,7 @@ function CollectionDetail() {
 								onClick={clearDraw}
 								className="ui-button ui-button-secondary gap-1"
 							>
+								<X className="h-4 w-4" aria-hidden="true" />
 								Clear area
 							</button>
 						)}
@@ -625,28 +639,34 @@ function CollectionDetail() {
 											danger: true,
 											disabled: removePlace.isPending,
 											icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
-											onSelect: async () => {
-												setActionError("");
-												try {
-													await removePlace.mutateAsync({
-														collectionId,
-														placeId: cp.id,
-													});
-													setCheckedIds((ids) =>
-														ids.filter((id) => id !== cp.id),
-													);
-													if (selectedId === cp.id) {
-														setSelectedId(null);
-														setSelectedPlaceId(null);
-													}
-												} catch (reason) {
-													setActionError(
-														reason instanceof Error
-															? reason.message
-															: "Couldn't remove place",
-													);
-												}
-											},
+											onSelect: () =>
+												setConfirm({
+													title: "Remove place?",
+													message: `Remove “${cp.name}” from “${collection.title}”? The saved place will remain available.`,
+													confirmLabel: "Remove",
+													run: async () => {
+														setActionError("");
+														try {
+															await removePlace.mutateAsync({
+																collectionId,
+																placeId: cp.id,
+															});
+															setCheckedIds((ids) =>
+																ids.filter((id) => id !== cp.id),
+															);
+															if (selectedId === cp.id) {
+																setSelectedId(null);
+																setSelectedPlaceId(null);
+															}
+														} catch (reason) {
+															setActionError(
+																reason instanceof Error
+																	? reason.message
+																	: "Couldn't remove place",
+															);
+														}
+													},
+												}),
 										},
 									]}
 								/>

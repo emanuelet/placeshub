@@ -34,6 +34,8 @@ interface MapManagerValue {
 	setOnMapClick: (handler: ((lat: number, lng: number) => void) | null) => void;
 	flyTo: (lat: number, lng: number, zoom?: number) => void;
 	startDraw: () => void;
+	cancelDraw: () => void;
+	setOnDrawingChange: (handler: ((drawing: boolean) => void) | null) => void;
 	clearDraw: () => void;
 	setOnShapesChange: (
 		handler: ((shapes: Feature<Polygon>[]) => void) | null,
@@ -80,6 +82,7 @@ let onMapClickListener: ((e: mapboxgl.MapMouseEvent) => void) | null = null;
 let currentPlaces: MapPlace[] = [];
 let selectedPlaceId: string | null = null;
 let draw: MapboxDraw | null = null;
+let onDrawingChangeHandler: ((drawing: boolean) => void) | null = null;
 let onShapesChangeHandler: ((shapes: Feature<Polygon>[]) => void) | null = null;
 
 // mapbox-gl-draw 1.x ships class names for mapbox-gl < 2; align with v3.
@@ -196,6 +199,10 @@ export function MapProvider({ children }: { children: ReactNode }) {
 		for (const event of ["draw.create", "draw.update", "draw.delete"]) {
 			mapInstance.on(event as "click", emitShapes);
 		}
+		mapInstance.on("draw.modechange" as "click", (event) => {
+			const { mode } = event as unknown as { mode: string };
+			onDrawingChangeHandler?.(mode === "draw_polygon");
+		});
 		mapInstance.on("load", () => {
 			setMapLoaded(true);
 			renderMarkers();
@@ -264,6 +271,17 @@ export function MapProvider({ children }: { children: ReactNode }) {
 		draw?.changeMode("draw_polygon");
 	}, []);
 
+	const cancelDraw = useCallback(() => {
+		draw?.changeMode("simple_select");
+	}, []);
+
+	const setOnDrawingChange = useCallback(
+		(handler: ((drawing: boolean) => void) | null) => {
+			onDrawingChangeHandler = handler;
+		},
+		[],
+	);
+
 	const clearDraw = useCallback(() => {
 		draw?.deleteAll();
 		emitShapes();
@@ -287,6 +305,8 @@ export function MapProvider({ children }: { children: ReactNode }) {
 				setOnMapClick,
 				flyTo,
 				startDraw,
+				cancelDraw,
+				setOnDrawingChange,
 				clearDraw,
 				setOnShapesChange,
 			}}

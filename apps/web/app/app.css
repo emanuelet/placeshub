@@ -173,7 +173,7 @@
 
 .ui-place-item {
 	cursor: pointer;
-	animation: ui-rise 220ms ease-out both;
+	animation: ui-rise 220ms ease-out backwards;
 	transition:
 		background-color 150ms,
 		border-color 150ms,
@@ -181,7 +181,7 @@
 }
 
 .ui-list-item {
-	animation: ui-rise 220ms ease-out both;
+	animation: ui-rise 220ms ease-out backwards;
 	transition:
 		background-color 150ms,
 		border-color 150ms,
@@ -366,31 +366,31 @@ input[type="checkbox"] {
 }
 
 @utility ui-fade-in {
-	animation: ui-fade 180ms ease-out both;
+	animation: ui-fade 180ms ease-out backwards;
 }
 
 @utility ui-pop-in {
-	animation: ui-pop 140ms ease-out both;
+	animation: ui-pop 140ms ease-out backwards;
 	transform-origin: top right;
 }
 
 @utility ui-slide-in {
-	animation: ui-slide-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	animation: ui-slide-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 /* Route content fades in on navigation */
 main > * {
-	animation: ui-fade 200ms ease-out both;
+	animation: ui-fade 200ms ease-out backwards;
 }
 
 /* Dialogs: fade + scale in, dimmed backdrop fades */
 dialog[open] {
-	animation: ui-pop 180ms ease-out both;
+	animation: ui-pop 180ms ease-out backwards;
 	transform-origin: center;
 }
 
 dialog[open]::backdrop {
-	animation: ui-fade 180ms ease-out both;
+	animation: ui-fade 180ms ease-out backwards;
 }
 
 @layer components {
