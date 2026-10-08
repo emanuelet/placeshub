@@ -3,13 +3,14 @@ import {
 	Clock3,
 	ExternalLink,
 	Globe2,
+	Map as MapIcon,
 	MapPin,
 	Pencil,
 	Phone,
 	Star,
 	X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Place, useUpdateSavedPlace } from "@/hooks/usePlaces";
 import { formatDate } from "@/lib/date";
 
@@ -64,6 +65,13 @@ export function PlaceDetails({
 	onClose: () => void;
 }) {
 	const meta = place.metadata;
+	const ref = useRef<HTMLElement>(null);
+	// Below lg the details stack under the list, off-screen: bring them into view.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-run when the selected place changes
+	useEffect(() => {
+		if (window.matchMedia?.("(min-width: 1024px)").matches) return;
+		ref.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+	}, [place.id]);
 	const categories = [...(meta?.category ?? []), ...(place.types ?? [])]
 		.map((value) => value.trim().replaceAll("_", " "))
 		.filter(
@@ -75,7 +83,8 @@ export function PlaceDetails({
 		);
 	return (
 		<aside
-			className="ui-panel flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-4 sm:p-5 lg:h-full [&>*]:shrink-0"
+			ref={ref}
+			className="ui-panel ui-slide-in flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-4 sm:p-5 lg:h-full [&>*]:shrink-0"
 			aria-label="Place details"
 		>
 			<div className="flex items-start justify-between gap-2">
@@ -106,6 +115,20 @@ export function PlaceDetails({
 				View on Google Maps
 				<ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
 			</a>
+			{place.lat != null && place.lng != null && (
+				<button
+					type="button"
+					className="ui-button ui-button-secondary w-full gap-2 lg:hidden"
+					onClick={() =>
+						document
+							.getElementById("map-panel")
+							?.scrollIntoView({ behavior: "smooth", block: "start" })
+					}
+				>
+					<MapIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+					Show on map
+				</button>
+			)}
 			<div className="space-y-2 text-sm break-words">
 				{place.address && (
 					<p className="flex items-start gap-2">

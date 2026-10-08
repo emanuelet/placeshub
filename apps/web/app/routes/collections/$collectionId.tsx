@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AddPlaceForm } from "@/components/AddPlaceForm";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MovePlacesDialog } from "@/components/MovePlacesDialog";
 import { PlaceDetails } from "@/components/PlaceDetails";
+import { RowMenu } from "@/components/RowMenu";
 import { SavedSearchControls } from "@/components/SavedSearchControls";
 import { SnapshotDialog } from "@/components/SnapshotDialog";
 import {
@@ -62,6 +64,12 @@ function CollectionDetail() {
 	const [editingTitle, setEditingTitle] = useState(false);
 	const [title, setTitle] = useState("");
 	const [actionError, setActionError] = useState("");
+	const [confirm, setConfirm] = useState<{
+		title: string;
+		message: string;
+		confirmLabel: string;
+		run: () => Promise<void>;
+	} | null>(null);
 	const [actionsOpen, setActionsOpen] = useState(false);
 	const actionsRef = useRef<HTMLDivElement>(null);
 	const titleRef = useRef<HTMLInputElement>(null);
@@ -301,7 +309,7 @@ function CollectionDetail() {
 										{actionsOpen && (
 											<fieldset
 												id="collection-actions-menu"
-												className="ui-panel absolute right-0 z-30 mt-1 min-w-44 overflow-hidden p-1"
+												className="ui-panel ui-pop-in absolute right-0 z-30 mt-1 min-w-44 overflow-hidden p-1"
 											>
 												<legend className="sr-only">
 													Collection actions menu
@@ -324,25 +332,28 @@ function CollectionDetail() {
 													className="ui-button ui-button-danger w-full justify-start gap-2"
 													disabled={deleteCollection.isPending}
 													onKeyDown={handleActionsKeyDown}
-													onClick={async () => {
+													onClick={() => {
 														setActionsOpen(false);
-														if (
-															!window.confirm(
-																`Delete “${collection.title}”? This also invalidates its share links. Saved places remain available.`,
-															)
-														)
-															return;
-														setActionError("");
-														try {
-															await deleteCollection.mutateAsync(collectionId);
-															await navigate({ to: "/collections" });
-														} catch (reason) {
-															setActionError(
-																reason instanceof Error
-																	? reason.message
-																	: "Couldn't delete collection",
-															);
-														}
+														setConfirm({
+															title: "Delete collection?",
+															message: `Delete “${collection.title}”? This also invalidates its share links. Saved places remain available.`,
+															confirmLabel: "Delete",
+															run: async () => {
+																setActionError("");
+																try {
+																	await deleteCollection.mutateAsync(
+																		collectionId,
+																	);
+																	await navigate({ to: "/collections" });
+																} catch (reason) {
+																	setActionError(
+																		reason instanceof Error
+																			? reason.message
+																			: "Couldn't delete collection",
+																	);
+																}
+															},
+														});
 													}}
 												>
 													<Trash2 className="h-4 w-4" aria-hidden="true" />{" "}
@@ -479,38 +490,42 @@ function CollectionDetail() {
 										type="button"
 										className="ui-button ui-button-danger gap-1"
 										disabled={bulkRemove.isPending}
-										onClick={async () => {
-											if (
-												!window.confirm(
-													`Remove ${checkedIds.length} places from “${collection.title}”? Saved places will remain available.`,
-												)
-											)
-												return;
-											setActionError("");
-											try {
-												for (
-													let offset = 0;
-													offset < checkedIds.length;
-													offset += 100
-												) {
-													await bulkRemove.mutateAsync({
-														collectionId,
-														placeIds: checkedIds.slice(offset, offset + 100),
-													});
-												}
-												if (selectedId && checkedIds.includes(selectedId)) {
-													setSelectedId(null);
-													setSelectedPlaceId(null);
-												}
-												setCheckedIds([]);
-											} catch (reason) {
-												setActionError(
-													reason instanceof Error
-														? reason.message
-														: "Couldn't remove places",
-												);
-											}
-										}}
+										onClick={() =>
+											setConfirm({
+												title: "Remove places?",
+												message: `Remove ${checkedIds.length} places from “${collection.title}”? Saved places will remain available.`,
+												confirmLabel: "Remove",
+												run: async () => {
+													setActionError("");
+													try {
+														for (
+															let offset = 0;
+															offset < checkedIds.length;
+															offset += 100
+														) {
+															await bulkRemove.mutateAsync({
+																collectionId,
+																placeIds: checkedIds.slice(
+																	offset,
+																	offset + 100,
+																),
+															});
+														}
+														if (selectedId && checkedIds.includes(selectedId)) {
+															setSelectedId(null);
+															setSelectedPlaceId(null);
+														}
+														setCheckedIds([]);
+													} catch (reason) {
+														setActionError(
+															reason instanceof Error
+																? reason.message
+																: "Couldn't remove places",
+														);
+													}
+												},
+											})
+										}
 									>
 										<Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
 										selected ({checkedIds.length})
@@ -590,22 +605,27 @@ function CollectionDetail() {
 										</span>
 									)}
 								</button>
-								{manual && (
-									<div className="mt-1 flex flex-wrap justify-end gap-1">
-										<button
-											type="button"
-											onClick={() => setMoveIds([cp.id])}
-											className="ui-button ui-button-quiet gap-1 px-2 text-xs"
-										>
-											<ArrowRightLeft
-												className="h-3.5 w-3.5"
-												aria-hidden="true"
-											/>{" "}
-											Move
-										</button>
-										<button
-											type="button"
-											onClick={async () => {
+							</div>
+							{manual && (
+								<RowMenu
+									label={`Actions for ${cp.name}`}
+									items={[
+										{
+											label: "Move",
+											icon: (
+												<ArrowRightLeft
+													className="h-4 w-4"
+													aria-hidden="true"
+												/>
+											),
+											onSelect: () => setMoveIds([cp.id]),
+										},
+										{
+											label: "Remove",
+											danger: true,
+											disabled: removePlace.isPending,
+											icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+											onSelect: async () => {
 												setActionError("");
 												try {
 													await removePlace.mutateAsync({
@@ -626,20 +646,28 @@ function CollectionDetail() {
 															: "Couldn't remove place",
 													);
 												}
-											}}
-											disabled={removePlace.isPending}
-											className="ui-button ui-button-danger gap-1 px-2 text-xs"
-										>
-											<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{" "}
-											Remove
-										</button>
-									</div>
-								)}
-							</div>
+											},
+										},
+									]}
+								/>
+							)}
 						</div>
 					))}
 				</div>
 			</section>
+			{confirm && (
+				<ConfirmDialog
+					title={confirm.title}
+					message={confirm.message}
+					confirmLabel={confirm.confirmLabel}
+					onCancel={() => setConfirm(null)}
+					onConfirm={() => {
+						const { run } = confirm;
+						setConfirm(null);
+						void run();
+					}}
+				/>
+			)}
 			{selected && (
 				<PlaceDetails
 					place={selected}

@@ -1,10 +1,16 @@
 import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDeleteShare, useShares } from "@/hooks/useShares";
 import { formatDate } from "@/lib/date";
 
 export function SnapshotSettings() {
 	const { data, isLoading, error } = useShares();
 	const remove = useDeleteShare();
+	const [pendingDelete, setPendingDelete] = useState<{
+		id: string;
+		collectionTitle: string;
+	} | null>(null);
 	return (
 		<section
 			className="ui-panel space-y-4 p-5"
@@ -54,20 +60,25 @@ export function SnapshotSettings() {
 						className="ui-button ui-button-danger gap-2"
 						aria-label={`Delete snapshot of ${share.collectionTitle} created ${formatDate(share.createdAt)}`}
 						disabled={remove.isPending}
-						onClick={() => {
-							if (
-								window.confirm(
-									`Delete this snapshot of “${share.collectionTitle}”? Its public link will stop working.`,
-								)
-							)
-								remove.mutate(share.id);
-						}}
+						onClick={() => setPendingDelete(share)}
 					>
 						<Trash2 className="h-4 w-4" aria-hidden="true" />
 						Delete
 					</button>
 				</div>
 			))}
+			{pendingDelete && (
+				<ConfirmDialog
+					title="Delete snapshot?"
+					message={`Delete this snapshot of “${pendingDelete.collectionTitle}”? Its public link will stop working.`}
+					confirmLabel="Delete"
+					onCancel={() => setPendingDelete(null)}
+					onConfirm={() => {
+						remove.mutate(pendingDelete.id);
+						setPendingDelete(null);
+					}}
+				/>
+			)}
 		</section>
 	);
 }

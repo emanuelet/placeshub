@@ -173,6 +173,7 @@
 
 .ui-place-item {
 	cursor: pointer;
+	animation: ui-rise 220ms ease-out both;
 	transition:
 		background-color 150ms,
 		border-color 150ms,
@@ -180,6 +181,7 @@
 }
 
 .ui-list-item {
+	animation: ui-rise 220ms ease-out both;
 	transition:
 		background-color 150ms,
 		border-color 150ms,
@@ -209,7 +211,7 @@
 	}
 
 	.ui-button {
-		@apply inline-flex min-h-10 items-center justify-start rounded-control px-4 py-2 text-left text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50;
+		@apply inline-flex min-h-11 items-center justify-start rounded-control px-4 py-2 text-left text-sm font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-10;
 	}
 
 	.ui-button-primary {
@@ -253,7 +255,7 @@
 	}
 
 	.ui-input {
-		@apply w-full rounded-control border bg-surface px-3 py-2.5 text-sm text-foreground shadow-sm placeholder:text-muted-foreground;
+		@apply w-full rounded-control border bg-surface px-3 py-2.5 text-base text-foreground shadow-sm transition-shadow placeholder:text-muted-foreground sm:text-sm;
 	}
 
 	.ui-field-label {
@@ -261,11 +263,11 @@
 	}
 
 	.ui-alert-error {
-		@apply rounded-control border border-danger bg-danger-surface px-3 py-2.5 text-sm text-danger;
+		@apply ui-fade-in rounded-control border border-danger bg-danger-surface px-3 py-2.5 text-sm text-danger;
 	}
 
 	.ui-alert-success {
-		@apply rounded-control border border-success bg-success-surface px-3 py-2.5 text-sm text-success;
+		@apply ui-fade-in rounded-control border border-success bg-success-surface px-3 py-2.5 text-sm text-success;
 	}
 
 	.ui-page-title {
@@ -326,4 +328,101 @@
 
 .placeshub-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
 	border-left-color: var(--color-surface-raised);
+}
+
+/* Touch-friendly checkboxes */
+input[type="checkbox"] {
+	width: 1.25rem;
+	height: 1.25rem;
+	accent-color: var(--color-primary);
+}
+
+/* Motion */
+@keyframes ui-rise {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@keyframes ui-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes ui-pop {
+	from {
+		opacity: 0;
+		transform: scale(0.96) translateY(-4px);
+	}
+}
+
+@keyframes ui-slide-in {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+
+@utility ui-fade-in {
+	animation: ui-fade 180ms ease-out both;
+}
+
+@utility ui-pop-in {
+	animation: ui-pop 140ms ease-out both;
+	transform-origin: top right;
+}
+
+@utility ui-slide-in {
+	animation: ui-slide-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Route content fades in on navigation */
+main > * {
+	animation: ui-fade 200ms ease-out both;
+}
+
+/* Dialogs: fade + scale in, dimmed backdrop fades */
+dialog[open] {
+	animation: ui-pop 180ms ease-out both;
+	transform-origin: center;
+}
+
+dialog[open]::backdrop {
+	animation: ui-fade 180ms ease-out both;
+}
+
+@layer components {
+	/* Collapsible mobile menu (height animates without display:none) */
+	.ui-collapse {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
+		transition:
+			grid-template-rows 200ms ease-out,
+			visibility 0s linear 200ms;
+	}
+
+	.ui-collapse[data-open="true"] {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+
+	.ui-collapse > * {
+		min-height: 0;
+		overflow: hidden;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

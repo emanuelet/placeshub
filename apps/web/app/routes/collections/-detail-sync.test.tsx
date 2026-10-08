@@ -4,6 +4,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -227,6 +228,7 @@ describe("collection interactions", () => {
 			.component;
 		render(<Detail />);
 
+		fireEvent.click(screen.getByRole("button", { name: "Actions for Cafe" }));
 		expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Move" })).toBeInTheDocument();
 		expect(
@@ -264,10 +266,6 @@ describe("collection interactions", () => {
 
 	it("renames and confirms deletion of manual collections", async () => {
 		synced.current = false;
-		vi.stubGlobal(
-			"confirm",
-			vi.fn(() => true),
-		);
 		const Detail = (Route as unknown as { component: React.ComponentType })
 			.component;
 		render(<Detail />);
@@ -288,10 +286,14 @@ describe("collection interactions", () => {
 		);
 		fireEvent.click(screen.getByRole("button", { name: "Collection actions" }));
 		fireEvent.click(screen.getByRole("button", { name: "Delete collection" }));
+		fireEvent.click(
+			within(screen.getByRole("dialog")).getByRole("button", {
+				name: "Delete",
+			}),
+		);
 		await waitFor(() =>
 			expect(deleteCollection).toHaveBeenCalledWith("collection-1"),
 		);
-		vi.unstubAllGlobals();
 	});
 
 	it("selects the places inside a drawn area and shares only those", () => {
@@ -333,10 +335,6 @@ describe("collection interactions", () => {
 
 	it("removes selected memberships in bulk from manual collections only", async () => {
 		synced.current = false;
-		vi.stubGlobal(
-			"confirm",
-			vi.fn(() => true),
-		);
 		const Detail = (Route as unknown as { component: React.ComponentType })
 			.component;
 		render(<Detail />);
@@ -344,13 +342,17 @@ describe("collection interactions", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Remove selected (1)" }),
 		);
+		fireEvent.click(
+			within(screen.getByRole("dialog")).getByRole("button", {
+				name: "Remove",
+			}),
+		);
 		await waitFor(() =>
 			expect(bulkRemove).toHaveBeenCalledWith({
 				collectionId: "collection-1",
 				placeIds: ["place-1"],
 			}),
 		);
-		vi.unstubAllGlobals();
 	});
 
 	it("moves one place to another manual collection", async () => {
@@ -358,6 +360,7 @@ describe("collection interactions", () => {
 		const Detail = (Route as unknown as { component: React.ComponentType })
 			.component;
 		render(<Detail />);
+		fireEvent.click(screen.getByRole("button", { name: "Actions for Cafe" }));
 		fireEvent.click(screen.getByRole("button", { name: "Move" }));
 		expect(
 			screen.getByRole("dialog", { name: "Move place" }),

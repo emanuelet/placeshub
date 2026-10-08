@@ -177,7 +177,7 @@ export function SavedSearchControls({
 					type="button"
 					aria-expanded={showFilters}
 					onClick={() => setShowFilters((shown) => !shown)}
-					className="flex min-h-9 items-center gap-2 rounded-control px-1 text-sm font-semibold text-foreground hover:text-primary"
+					className="flex min-h-11 items-center gap-2 rounded-control px-1 sm:min-h-9 text-sm font-semibold text-foreground hover:text-primary"
 				>
 					<Filter className="h-4 w-4 text-primary" aria-hidden="true" />
 					Filters

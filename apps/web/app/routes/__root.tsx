@@ -55,7 +55,7 @@ function ThemeToggle() {
 		<button
 			type="button"
 			onClick={toggle}
-			className="ui-button ui-button-secondary min-h-11 min-w-11 px-2 md:min-h-9 md:min-w-0"
+			className="ui-button ui-button-secondary min-h-11 min-w-11 justify-center px-2 md:min-h-9 md:min-w-9"
 			aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
 		>
 			<Icon className="h-4 w-4" />
@@ -126,7 +126,7 @@ function MapLayout() {
 		<div
 			className={
 				showMap
-					? `flex flex-col gap-4 lg:grid lg:h-[calc(100dvh-92px)] lg:min-h-[32rem] ${
+					? `flex flex-col gap-4 lg:grid lg:h-[calc(100dvh-102px)] lg:min-h-[32rem] ${
 							sidebarSide === "left"
 								? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
 								: "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
@@ -135,6 +135,7 @@ function MapLayout() {
 			}
 		>
 			<div
+				id="map-panel"
 				className={`relative h-[38vh] min-h-72 overflow-hidden rounded-panel sm:h-[48vh] lg:h-full ${showMap ? (sidebarSide === "left" ? "lg:order-2" : "lg:order-1") : "hidden"}`}
 			>
 				<div ref={containerRef} className="h-full min-h-72 w-full" />
@@ -193,7 +194,7 @@ function RootLayout() {
 								</Link>
 							</div>
 						)}
-						<div className="ml-auto flex items-center gap-1">
+						<div className="ml-auto flex items-center gap-2">
 							{showAppNavigation && (
 								<Link
 									to="/settings"
@@ -210,7 +211,7 @@ function RootLayout() {
 							{showAppNavigation && (
 								<button
 									type="button"
-									className="ui-button ui-button-secondary min-h-11 min-w-11 px-2 md:hidden"
+									className="ui-button ui-button-secondary min-h-11 min-w-11 justify-center px-2 md:hidden"
 									aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
 									aria-expanded={mobileNavOpen}
 									aria-controls="mobile-navigation"
@@ -228,40 +229,47 @@ function RootLayout() {
 					{showAppNavigation && (
 						<div
 							id="mobile-navigation"
-							hidden={!mobileNavOpen}
-							className="border-t px-3 py-2 md:hidden"
+							data-open={mobileNavOpen}
+							inert={!mobileNavOpen}
+							className="ui-collapse md:hidden"
 						>
-							<div className="grid gap-1">
-								<Link
-									to="/dashboard"
-									onClick={() => setMobileNavOpen(false)}
-									aria-current={pathname === "/dashboard" ? "page" : undefined}
-									className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
-								>
-									<LayoutDashboard className="h-4 w-4" aria-hidden="true" />{" "}
-									Dashboard
-								</Link>
-								<Link
-									to="/collections"
-									onClick={() => setMobileNavOpen(false)}
-									aria-current={
-										pathname.startsWith("/collections") ? "page" : undefined
-									}
-									className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
-								>
-									<Layers3 className="h-4 w-4" aria-hidden="true" /> Collections
-								</Link>
-								<Link
-									to="/settings"
-									search={{ tab: "google-sync" }}
-									onClick={() => setMobileNavOpen(false)}
-									aria-current={pathname === "/settings" ? "page" : undefined}
-									className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
-								>
-									<Settings2 className="h-4 w-4" aria-hidden="true" /> Settings
-								</Link>
-								<div className="border-t pt-1">
-									<AuthNav onNavigate={() => setMobileNavOpen(false)} />
+							<div>
+								<div className="grid gap-1 border-t px-3 py-2">
+									<Link
+										to="/dashboard"
+										onClick={() => setMobileNavOpen(false)}
+										aria-current={
+											pathname === "/dashboard" ? "page" : undefined
+										}
+										className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
+									>
+										<LayoutDashboard className="h-4 w-4" aria-hidden="true" />{" "}
+										Dashboard
+									</Link>
+									<Link
+										to="/collections"
+										onClick={() => setMobileNavOpen(false)}
+										aria-current={
+											pathname.startsWith("/collections") ? "page" : undefined
+										}
+										className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
+									>
+										<Layers3 className="h-4 w-4" aria-hidden="true" />{" "}
+										Collections
+									</Link>
+									<Link
+										to="/settings"
+										search={{ tab: "google-sync" }}
+										onClick={() => setMobileNavOpen(false)}
+										aria-current={pathname === "/settings" ? "page" : undefined}
+										className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
+									>
+										<Settings2 className="h-4 w-4" aria-hidden="true" />{" "}
+										Settings
+									</Link>
+									<div className="border-t pt-1">
+										<AuthNav onNavigate={() => setMobileNavOpen(false)} />
+									</div>
 								</div>
 							</div>
 						</div>

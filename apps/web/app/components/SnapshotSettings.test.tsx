@@ -25,16 +25,15 @@ import { SnapshotSettings } from "./SnapshotSettings";
 
 it("requires confirmation to invalidate a snapshot link", () => {
 	remove.mockReset();
-	const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
 	render(<SnapshotSettings />);
 	expect(screen.getByRole("link", { name: "Trip" })).toHaveAttribute(
 		"href",
 		"/share/trip-test",
 	);
 	fireEvent.click(screen.getByRole("button", { name: /Delete snapshot/ }));
+	fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 	expect(remove).not.toHaveBeenCalled();
-	confirm.mockReturnValue(true);
 	fireEvent.click(screen.getByRole("button", { name: /Delete snapshot/ }));
+	fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 	expect(remove).toHaveBeenCalledWith("share-id");
-	confirm.mockRestore();
 });
