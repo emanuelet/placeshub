@@ -15,18 +15,18 @@
     "@hono/zod-validator": "^0.9.1",
     "@modelcontextprotocol/server": "^2.3.1",
     "@placeshub/db": "workspace:*",
-    "@supabase/supabase-js": "^2.118.0",
-    "drizzle-orm": "1.0.0-rc.4",
+    "@supabase/supabase-js": "catalog:",
+    "drizzle-orm": "catalog:",
     "hono": "^4.13.13",
-    "postgres": "^3.4.9",
-    "zod": "^4.6.7"
+    "postgres": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "*",
-    "@cloudflare/workers-types": "^5.20261018.1",
+    "@biomejs/biome": "catalog:",
+    "@cloudflare/workers-types": "catalog:",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "*",
-    "typescript": "*",
-    "wrangler": "4.151.1"
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "wrangler": "catalog:"
   }
 }
