@@ -4,11 +4,11 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "db:generate": "drizzle-kit generate",
-    "db:check": "drizzle-kit check",
-    "db:migrate": "drizzle-kit migrate",
-    "db:pull": "drizzle-kit pull",
-    "db:studio": "drizzle-kit studio",
+    "db:generate": "varlock run --path ../.. -- drizzle-kit generate",
+    "db:check": "varlock run --path ../.. -- drizzle-kit check",
+    "db:migrate": "varlock run --path ../.. -- drizzle-kit migrate",
+    "db:pull": "varlock run --path ../.. -- drizzle-kit pull",
+    "db:studio": "varlock run --path ../.. -- drizzle-kit studio",
     "check": "biome check src",
     "format": "biome format --write src",
     "lint": "biome lint src",
@@ -29,8 +29,8 @@
     "@cloudflare/workers-types": "catalog:",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
-    "dotenv": "^18.0.8",
     "drizzle-kit": "1.0.0-rc.4",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "varlock": "^1.23.0"
   }
 }
