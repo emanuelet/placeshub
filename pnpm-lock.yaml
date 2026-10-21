@@ -214,6 +214,9 @@ importers:
       turbo:
         specifier: ^2.11.9
         version: 2.11.9
+      varlock:
+        specifier: ^1.23.0
+        version: 1.23.0
 
   apps/api:
     dependencies:
@@ -388,9 +391,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
-      varlock:
-        specifier: ^1.23.0
-        version: 1.23.0
 
   packages/typescript-config: {}
 

@@ -2,8 +2,8 @@
   "name": "placeshub",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
+    "build": "varlock run -- turbo run build",
+    "dev": "varlock run -- turbo run dev",
     "lint": "turbo run lint",
     "format": "turbo run format",
     "check": "turbo run check",
@@ -11,7 +11,8 @@
   },
   "devDependencies": {
     "supabase": "^2.121.0",
-    "turbo": "^2.11.9"
+    "turbo": "^2.11.9",
+    "varlock": "^1.23.0"
   },
   "packageManager": "pnpm@12.14.0",
   "engines": {

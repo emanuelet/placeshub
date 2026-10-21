@@ -14,7 +14,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
-  envDir: path.resolve(import.meta.dirname, "../../"),
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./app"),

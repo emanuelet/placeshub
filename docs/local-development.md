@@ -31,9 +31,10 @@ there is no need to run `supabase init` again.
    VITE_MAPBOX_TOKEN=<public Mapbox token>
    ```
 
-   Do not use a secret/service-role key as the public key. The API loads
-   `.env.local`; Vite embeds only its `VITE_` variables in browser JavaScript.
-   Keep the database URL and Google Places API key out of `VITE_` variables.
+   Do not use a secret/service-role key as the public key. Varlock loads `.env`
+   and `.env.local`; Vite embeds only its `VITE_` variables in browser
+   JavaScript. Keep the database URL and Google Places API key out of `VITE_`
+   variables.
 
 4. Run `pnpm dev`. The web app is at `http://localhost:3013`; its `/api` proxy
    reaches the Worker at port 4000. Sign up/sign in to use private pages.

@@ -4,10 +4,10 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "vite --port 3013 --strictPort",
-    "build": "tsc --noEmit && vite build",
+    "dev": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/web exec vite --port 3013 --strictPort",
+    "build": "tsc --noEmit && pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/web exec vite build",
     "deploy": "wrangler pages deploy",
-    "preview": "vite preview",
+    "preview": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/web exec vite preview",
     "check": "biome check app",
     "format": "biome format --write app",
     "lint": "biome lint app",

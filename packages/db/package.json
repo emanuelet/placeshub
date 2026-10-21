@@ -4,11 +4,11 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "db:generate": "varlock run --path ../.. -- drizzle-kit generate",
-    "db:check": "varlock run --path ../.. -- drizzle-kit check",
-    "db:migrate": "varlock run --path ../.. -- drizzle-kit migrate",
-    "db:pull": "varlock run --path ../.. -- drizzle-kit pull",
-    "db:studio": "varlock run --path ../.. -- drizzle-kit studio",
+    "db:generate": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit generate",
+    "db:check": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit check",
+    "db:migrate": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit migrate",
+    "db:pull": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit pull",
+    "db:studio": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit studio",
     "check": "biome check src",
     "format": "biome format --write src",
     "lint": "biome lint src",
@@ -30,7 +30,6 @@
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "drizzle-kit": "1.0.0-rc.4",
-    "typescript": "catalog:",
-    "varlock": "^1.23.0"
+    "typescript": "catalog:"
   }
 }
