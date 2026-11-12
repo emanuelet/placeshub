@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { UserPlus } from "lucide-react";
 import { useState } from "react";
+import { GoogleIcon } from "@/components/GoogleIcon";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/auth/signup")({
@@ -109,6 +111,7 @@ function Signup() {
 						disabled={loading}
 						className="ui-button ui-button-primary w-full"
 					>
+						<UserPlus className="h-4 w-4" aria-hidden="true" />
 						{loading ? "Creating account..." : "Create account"}
 					</button>
 				</form>
@@ -121,6 +124,7 @@ function Signup() {
 							disabled={loading}
 							className="ui-button ui-button-secondary w-full"
 						>
+							<GoogleIcon className="h-4 w-4" />
 							Continue with Google
 						</button>
 					</div>
