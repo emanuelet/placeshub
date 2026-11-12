@@ -2,7 +2,14 @@ import { Alert } from "@repo/ui/alert";
 import { buttonClass } from "@repo/ui/button";
 import { Panel } from "@repo/ui/panel";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowRight, Layers, LogIn, RefreshCw, Share2 } from "lucide-react";
+import {
+	ArrowRight,
+	Download,
+	Layers,
+	LogIn,
+	RefreshCw,
+	Share2,
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({ component: Landing });
@@ -11,7 +18,7 @@ const features = [
 	{
 		icon: RefreshCw,
 		title: "Sync from Google Maps",
-		body: "The Chrome extension pulls your saved lists into PlacesHub every hour, so your bookmarks stay current without exporting anything.",
+		body: "The Chrome and Firefox extension pulls your saved lists into PlacesHub every hour, so your bookmarks stay current without exporting anything.",
 	},
 	{
 		icon: Layers,
@@ -148,12 +155,21 @@ function Landing() {
 						</figcaption>
 					</figure>
 				</div>
-				<div className="text-center">
+				<div className="flex flex-wrap items-center justify-center gap-3">
+					<a
+						href="https://addons.mozilla.org/en-US/firefox/addon/placeshub-google-maps-sync/"
+						target="_blank"
+						rel="noopener noreferrer"
+						className={buttonClass("accent", "min-h-11 px-6")}
+					>
+						<Download className="h-4 w-4" aria-hidden="true" />
+						Get the Firefox add-on
+					</a>
 					<a
 						href="https://github.com/emanuelet/placeshub/blob/main/docs/list-sync.md"
 						className={buttonClass("secondary", "min-h-11 px-6")}
 					>
-						Chrome &amp; Firefox install instructions
+						Chrome install instructions
 					</a>
 				</div>
 			</section>

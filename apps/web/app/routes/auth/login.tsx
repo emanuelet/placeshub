@@ -54,6 +54,25 @@ function Login() {
 
 				{error && <div className="ui-alert-error mb-4">{error}</div>}
 
+				{googleAuthEnabled && (
+					<>
+						<button
+							type="button"
+							onClick={handleGoogleSignIn}
+							disabled={loading}
+							className="ui-button ui-button-primary min-h-11 w-full justify-center"
+						>
+							<GoogleIcon className="h-4 w-4" />
+							Continue with Google
+						</button>
+						<div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-muted-foreground">
+							<span className="h-px flex-1 bg-border" />
+							or use email
+							<span className="h-px flex-1 bg-border" />
+						</div>
+					</>
+				)}
+
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<div>
 						<label htmlFor="email" className="ui-field-label">
@@ -84,26 +103,12 @@ function Login() {
 					<button
 						type="submit"
 						disabled={loading}
-						className="ui-button ui-button-primary w-full"
+						className="ui-button ui-button-secondary w-full justify-center"
 					>
 						<LogIn className="h-4 w-4" aria-hidden="true" />
 						{loading ? "Signing in..." : "Sign in"}
 					</button>
 				</form>
-
-				{googleAuthEnabled && (
-					<div className="mt-4">
-						<button
-							type="button"
-							onClick={handleGoogleSignIn}
-							disabled={loading}
-							className="ui-button ui-button-secondary w-full"
-						>
-							<GoogleIcon className="h-4 w-4" />
-							Continue with Google
-						</button>
-					</div>
-				)}
 
 				<p className="mt-4 text-sm text-muted-foreground">
 					Don&apos;t have an account?{" "}

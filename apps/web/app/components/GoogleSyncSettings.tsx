@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Download } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -114,9 +115,23 @@ export function GoogleSyncSettings() {
 		<div className="ui-panel space-y-5 p-5">
 			<h1 className="ui-page-title">Google Maps sync</h1>
 			<p>
-				Install the PlacesHub Chrome extension from <code>apps/extension</code>{" "}
-				(Load unpacked in chrome://extensions). Sign in to Google Maps, open
-				Saved, a list and a place in it, then sync from the extension popup.
+				Install the PlacesHub extension, sign in to Google Maps, open Saved, a
+				list and a place in it, then sync from the extension popup.
+			</p>
+			<div className="flex flex-wrap gap-3">
+				<a
+					href="https://addons.mozilla.org/en-US/firefox/addon/placeshub-google-maps-sync/"
+					target="_blank"
+					rel="noopener noreferrer"
+					className="ui-button ui-button-secondary"
+				>
+					<Download className="h-4 w-4" aria-hidden="true" />
+					Get the Firefox add-on
+				</a>
+			</div>
+			<p className="text-sm text-muted-foreground">
+				Chrome: from <code>apps/extension</code>, Load unpacked in
+				chrome://extensions.
 			</p>
 			<p>
 				Google lists sync one way to PlacesHub each hour while Chrome runs.

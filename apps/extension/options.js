@@ -3,6 +3,7 @@ import { validateConnection } from './settings.js'
 const extensionApi = globalThis.browser ?? globalThis.chrome
 const $ = (id) => document.getElementById(id)
 let savedConnection = null
+const connectLabel = $('connect').textContent
 
 $('connect').disabled = true
 
@@ -18,6 +19,8 @@ async function refresh() {
 $('connection').addEventListener('submit', async (event) => {
   event.preventDefault()
   $('connect').disabled = true
+  $('connect').textContent = 'Connecting…'
+  $('status').textContent = 'Waiting for site access…'
   try {
     const previous = savedConnection ?? { appUrl: null, token: null }
     const address = $('appUrl').value
@@ -39,6 +42,7 @@ $('connection').addEventListener('submit', async (event) => {
     $('status').textContent = String(error)
   } finally {
     $('connect').disabled = false
+    $('connect').textContent = connectLabel
   }
 })
 
