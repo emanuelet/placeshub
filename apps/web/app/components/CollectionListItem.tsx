@@ -13,24 +13,25 @@ export function CollectionListItem({ collection }: { collection: Collection }) {
 	const [title, setTitle] = useState(collection.title);
 	const [error, setError] = useState("");
 	return (
-		<article className="ui-panel ui-list-item min-w-0 p-4">
+		<article className="ui-list-item min-w-0 px-4 py-3 sm:px-5">
 			<div className="flex items-start gap-2">
 				<Link
 					to="/collections/$collectionId"
 					params={{ collectionId: collection.id }}
 					className="-m-2 mr-0 block min-w-0 flex-1 rounded-control p-2"
 				>
-					<strong className="break-words">{collection.title}</strong>
+					<strong className="break-words font-display text-lg font-semibold leading-snug">
+						{collection.title}
+					</strong>
 					{collection.syncedFromGoogle && (
 						<span className="ui-badge ml-2">Google Sync</span>
 					)}
 					{collection.description && (
-						<p className="mt-1 text-sm text-muted-foreground">
-							{collection.description}
-						</p>
+						<p className="mt-0.5 text-sm">{collection.description}</p>
 					)}
-					<p className="mt-2 text-xs text-muted-foreground">
-						{collection.placeCount ?? 0} saved items · Created{" "}
+					<p className="mt-1 text-xs text-muted-foreground">
+						{collection.placeCount ?? 0} saved{" "}
+						{collection.placeCount === 1 ? "item" : "items"} · Created{" "}
 						{formatDate(collection.createdAt)}
 					</p>
 				</Link>
@@ -46,11 +47,11 @@ export function CollectionListItem({ collection }: { collection: Collection }) {
 				>
 					<summary
 						aria-label={`Actions for ${collection.title}`}
-						className="ui-button ui-button-secondary cursor-pointer list-none px-2 [&::-webkit-details-marker]:hidden"
+						className="ui-button ui-button-quiet cursor-pointer list-none px-2 [&::-webkit-details-marker]:hidden"
 					>
 						<Ellipsis className="h-5 w-5" aria-hidden="true" />
 					</summary>
-					<div className="ui-panel absolute right-0 z-30 mt-1 min-w-40 p-1">
+					<div className="ui-panel ui-pop-in absolute right-0 z-30 mt-1 min-w-40 p-1">
 						{!collection.syncedFromGoogle && (
 							<button
 								type="button"

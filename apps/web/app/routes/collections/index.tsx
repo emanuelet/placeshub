@@ -84,7 +84,7 @@ function Collections() {
 
 	if (isLoading) {
 		return (
-			<div className="flex items-center justify-center h-[calc(100vh-80px)]">
+			<div className="flex items-center justify-center p-8 lg:h-full lg:w-[28rem]">
 				Loading...
 			</div>
 		);
@@ -92,7 +92,7 @@ function Collections() {
 
 	if (error) {
 		return (
-			<div className="text-center">
+			<div className="p-8 text-center lg:w-[28rem]">
 				<h1 className="text-2xl font-bold mb-2">Couldn't load collections</h1>
 				<p className="text-muted-foreground">{error.message}</p>
 			</div>
@@ -102,10 +102,10 @@ function Collections() {
 	const collections = data?.collections ?? [];
 
 	return (
-		<div className="min-w-0">
-			<div className="mb-6 flex items-center justify-between gap-4">
+		<div className="ui-dock lg:h-full lg:w-[28rem]">
+			<div className="space-y-3">
 				<h1 className="ui-page-title">Collections</h1>
-				<div className="flex flex-wrap justify-end gap-2">
+				<div className="flex flex-wrap gap-2">
 					<button
 						type="button"
 						onClick={() => setShowImport(true)}
@@ -212,7 +212,7 @@ function Collections() {
 				</p>
 			)}
 
-			<div className="space-y-3">
+			<div className="-mx-4 divide-y border-y sm:-mx-5">
 				{collections.map((collection) => (
 					<CollectionListItem key={collection.id} collection={collection} />
 				))}

@@ -50,8 +50,9 @@ function Signup() {
 	};
 
 	return (
-		<div className="flex min-h-[calc(100vh-120px)] items-center justify-center py-8">
-			<div className="ui-panel w-full max-w-md p-6 sm:p-8">
+		<div className="flex min-h-[calc(100dvh-8rem)] items-center justify-center">
+			<div className="ui-contours text-primary opacity-15" aria-hidden="true" />
+			<div className="ui-panel relative w-full max-w-md p-6 sm:p-8">
 				<h1 className="ui-page-title mb-2">Create your account</h1>
 				<p className="mb-6 text-sm text-muted-foreground">
 					Save the places worth remembering.
@@ -107,7 +108,7 @@ function Signup() {
 					<button
 						type="submit"
 						disabled={loading}
-						className="ui-button ui-button-primary w-full"
+						className="ui-button ui-button-primary w-full justify-center"
 					>
 						{loading ? "Creating account..." : "Create account"}
 					</button>
@@ -119,7 +120,7 @@ function Signup() {
 							type="button"
 							onClick={handleGoogleSignIn}
 							disabled={loading}
-							className="ui-button ui-button-secondary w-full"
+							className="ui-button ui-button-secondary w-full justify-center"
 						>
 							Continue with Google
 						</button>

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AddPlaceForm } from "@/components/AddPlaceForm";
+import { MapKey } from "@/components/MapKey";
 import { PlaceDetails } from "@/components/PlaceDetails";
 import { SavedSearchControls } from "@/components/SavedSearchControls";
 import { useCollections } from "@/hooks/useCollections";
@@ -24,9 +25,9 @@ function Dashboard() {
 	const selected = savedPlaces.find((sp) => sp.id === selectedId);
 
 	useEffect(() => {
-		const mapPlaces: MapPlace[] = (data?.places ?? []).flatMap((sp) => {
+		const mapPlaces: MapPlace[] = (data?.places ?? []).flatMap((sp, index) => {
 			const place = toMapPlace(sp, sp.notes);
-			return place ? [place] : [];
+			return place ? [{ ...place, label: String(index + 1) }] : [];
 		});
 		setPlaces(mapPlaces);
 		setOnPlaceClick((place) => {
@@ -71,20 +72,15 @@ function Dashboard() {
 	}
 	return (
 		<div
-			className={`grid min-h-0 gap-3 lg:h-full ${selected ? "min-[1280px]:grid-cols-2" : ""}`}
+			className={`grid min-h-0 lg:h-full ${selected ? "lg:w-[28rem] lg:grid-rows-2 xl:w-[46rem] xl:grid-cols-[minmax(0,25rem)_minmax(0,21rem)] xl:grid-rows-1" : "lg:w-[28rem]"}`}
 		>
-			<section
-				className="ui-panel flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-4 sm:p-5"
-				aria-label="Saved places"
-			>
+			<section className="ui-dock" aria-label="Saved places">
 				<div className="flex items-center justify-between gap-2">
-					<h2 className="text-base font-bold tracking-tight">
-						Saved Places ({savedPlaces.length})
-					</h2>
+					<h2 className="ui-page-title">Saved Places ({savedPlaces.length})</h2>
 					<button
 						type="button"
 						onClick={() => setShowAddForm(true)}
-						className="ui-button ui-button-quiet shrink-0 gap-1 px-2"
+						className="ui-button ui-button-primary shrink-0 gap-1 px-3"
 					>
 						<Plus className="h-4 w-4" aria-hidden="true" /> Add place
 					</button>
@@ -132,53 +128,61 @@ function Dashboard() {
 							: "No places saved yet."}
 					</p>
 				)}
-				<div className="space-y-2">
-					{savedPlaces.map((sp) => (
+				<div className="-mx-4 divide-y border-y sm:-mx-5">
+					{savedPlaces.map((sp, index) => (
 						<button
 							key={sp.id}
 							type="button"
 							aria-pressed={selectedId === sp.id}
+							data-selected={selectedId === sp.id}
 							onClick={() => {
 								setSelectedId(sp.id);
 								setSelectedPlaceId(sp.id);
 								const place = toMapPlace(sp, sp.notes);
 								if (place) flyTo(place.lat, place.lng);
 							}}
-							className={`ui-place-item w-full rounded-control border bg-surface p-3 text-left ${selectedId === sp.id ? "border-primary bg-muted" : ""}`}
+							className="ui-place-item ui-key-row flex w-full items-start gap-3 px-4 py-3 text-left sm:px-5"
 						>
-							<span className="block break-words text-sm font-medium">
-								{sp.name}
-							</span>
-							{sp.address && (
-								<span className="mt-1 block break-words text-xs text-muted-foreground">
-									{sp.address}
+							<MapKey
+								index={index}
+								mapped={sp.lat !== null && sp.lng !== null}
+							/>
+							<span className="min-w-0 flex-1">
+								<span className="flex items-baseline justify-between gap-3">
+									<span className="ui-place-name min-w-0">{sp.name}</span>
+									{sp.rating != null && (
+										<span className="shrink-0 text-xs font-medium tabular-nums">
+											★ {sp.rating}
+										</span>
+									)}
 								</span>
-							)}
-							{sp.rating != null && (
-								<span className="mt-1 block text-xs text-muted-foreground">
-									★ {sp.rating}
-								</span>
-							)}
-							{sp.notes && (
-								<span className="mt-1 block break-words text-xs italic text-muted-foreground">
-									{sp.notes}
-								</span>
-							)}
-							{sp.collections?.length ? (
-								<span className="mt-2 block space-y-1 text-xs text-muted-foreground">
-									{sp.collections.map((collection) => (
-										<span key={collection.id} className="block break-words">
-											<span className="font-semibold">
+								{sp.address && (
+									<span className="mt-0.5 block break-words text-xs text-muted-foreground">
+										{sp.address}
+									</span>
+								)}
+								{sp.notes && (
+									<span className="mt-1.5 block break-words text-sm">
+										{sp.notes}
+									</span>
+								)}
+								{sp.collections?.length ? (
+									<span className="mt-2 flex flex-wrap gap-1">
+										{sp.collections.map((collection) => (
+											<span
+												key={collection.id}
+												className="ui-badge min-w-0 break-words"
+											>
 												Collection: {collection.title}
 											</span>
-										</span>
-									))}
-								</span>
-							) : (
-								<span className="mt-2 block text-xs text-muted-foreground">
-									Not in a collection.
-								</span>
-							)}
+										))}
+									</span>
+								) : (
+									<span className="mt-2 block text-xs text-muted-foreground">
+										Not in a collection.
+									</span>
+								)}
+							</span>
 						</button>
 					))}
 				</div>

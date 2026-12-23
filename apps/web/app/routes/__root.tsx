@@ -55,7 +55,7 @@ function ThemeToggle() {
 		<button
 			type="button"
 			onClick={toggle}
-			className="ui-button ui-button-secondary min-h-11 min-w-11 justify-center px-2 md:min-h-9 md:min-w-9"
+			className="ui-nav-link min-w-11 justify-center px-2 md:min-w-9"
 			aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
 		>
 			<Icon className="h-4 w-4" />
@@ -81,7 +81,7 @@ function AuthNav({ onNavigate }: { onNavigate?: () => void }) {
 				<button
 					type="button"
 					onClick={handleSignOut}
-					className="ui-button ui-button-quiet min-h-11 w-full justify-start px-3 md:min-h-9 md:w-auto"
+					className="ui-nav-link w-full md:w-auto"
 				>
 					Sign out
 				</button>
@@ -89,7 +89,7 @@ function AuthNav({ onNavigate }: { onNavigate?: () => void }) {
 				<Link
 					to="/auth/login"
 					onClick={onNavigate}
-					className="ui-button ui-button-quiet min-h-11 w-full justify-start px-3 md:min-h-9 md:w-auto"
+					className="ui-nav-link w-full md:w-auto"
 				>
 					Sign in
 				</Link>
@@ -126,30 +126,38 @@ function MapLayout() {
 		<div
 			className={
 				showMap
-					? `flex flex-col gap-4 lg:grid lg:h-[calc(100dvh-102px)] lg:min-h-[32rem] ${
+					? `flex flex-col lg:grid lg:h-[calc(100dvh-3.5rem)] lg:min-h-[32rem] lg:grid-rows-[minmax(0,1fr)] ${
 							sidebarSide === "left"
-								? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-								: "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+								? "lg:grid-cols-[auto_minmax(0,1fr)]"
+								: "lg:grid-cols-[minmax(0,1fr)_auto]"
 						}`
 					: ""
 			}
 		>
 			<div
 				id="map-panel"
-				className={`relative h-[38vh] min-h-72 overflow-hidden rounded-panel sm:h-[48vh] lg:h-full ${showMap ? (sidebarSide === "left" ? "lg:order-2" : "lg:order-1") : "hidden"}`}
+				className={`relative h-[38vh] min-h-72 overflow-hidden sm:h-[48vh] lg:h-full ${showMap ? (sidebarSide === "left" ? "lg:order-2" : "lg:order-1") : "hidden"}`}
 			>
 				<div ref={containerRef} className="h-full min-h-72 w-full" />
 				{!mapLoaded && showMap && (
 					<div className="absolute inset-0 flex items-center justify-center bg-muted">
-						<p className="text-muted-foreground">Loading map...</p>
+						<div
+							className="ui-contours text-primary opacity-20"
+							aria-hidden="true"
+						/>
+						<p className="relative rounded-control bg-surface px-3 py-1.5 text-sm font-medium">
+							Loading map...
+						</p>
 					</div>
 				)}
 			</div>
 			<div
 				className={
 					showMap
-						? `min-w-0 lg:min-h-0 ${sidebarSide === "left" ? "lg:order-1" : "lg:order-2"}`
-						: "mx-auto w-full max-w-5xl"
+						? `min-w-0 lg:min-h-0 ${sidebarSide === "left" ? "lg:order-1 lg:border-r" : "lg:order-2 lg:border-l"}`
+						: location.pathname === "/"
+							? ""
+							: "mx-auto w-full max-w-5xl px-3 py-6 sm:px-5 sm:py-8"
 				}
 			>
 				<Outlet />
@@ -167,39 +175,37 @@ function RootLayout() {
 	return (
 		<>
 			<div className="min-h-screen bg-canvas font-sans">
-				<nav aria-label="Main navigation" className="border-b bg-surface">
-					<div className="flex items-center gap-2 px-3 py-3 sm:px-5">
+				<nav
+					aria-label="Main navigation"
+					className="bg-sign text-sign-foreground"
+				>
+					<div className="flex h-14 items-center gap-2 px-3 sm:px-5">
 						<Link
 							to="/"
 							aria-label="PlacesHub home"
 							onClick={() => setMobileNavOpen(false)}
-							className="mr-2 shrink-0 text-lg text-foreground"
+							className="mr-4 flex shrink-0 text-xl"
 						>
 							<Logo />
 						</Link>
 						{showAppNavigation && (
-							<div className="hidden items-center gap-2 md:flex">
-								<Link
-									to="/dashboard"
-									className="ui-button ui-button-quiet min-h-9 gap-1.5 px-2"
-								>
+							<div className="hidden items-center gap-1 md:flex">
+								<Link to="/dashboard" className="ui-nav-link">
 									<LayoutDashboard className="h-4 w-4" aria-hidden="true" />{" "}
 									Dashboard
 								</Link>
-								<Link
-									to="/collections"
-									className="ui-button ui-button-quiet min-h-9 gap-1.5 px-2"
-								>
+								<Link to="/collections" className="ui-nav-link">
 									<Layers3 className="h-4 w-4" aria-hidden="true" /> Collections
 								</Link>
 							</div>
 						)}
-						<div className="ml-auto flex items-center gap-2">
+						<div className="ml-auto flex items-center gap-1">
 							{showAppNavigation && (
 								<Link
 									to="/settings"
 									search={{ tab: "google-sync" }}
-									className="ui-button ui-button-quiet hidden min-h-9 gap-1.5 px-2 md:inline-flex"
+									activeOptions={{ includeSearch: false }}
+									className="ui-nav-link max-md:hidden"
 								>
 									<Settings2 className="h-4 w-4" aria-hidden="true" /> Settings
 								</Link>
@@ -211,7 +217,7 @@ function RootLayout() {
 							{showAppNavigation && (
 								<button
 									type="button"
-									className="ui-button ui-button-secondary min-h-11 min-w-11 justify-center px-2 md:hidden"
+									className="ui-nav-link min-w-11 justify-center px-2 md:hidden"
 									aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
 									aria-expanded={mobileNavOpen}
 									aria-controls="mobile-navigation"
@@ -234,14 +240,14 @@ function RootLayout() {
 							className="ui-collapse md:hidden"
 						>
 							<div>
-								<div className="grid gap-1 border-t px-3 py-2">
+								<div className="grid gap-1 border-t border-white/15 px-3 py-2">
 									<Link
 										to="/dashboard"
 										onClick={() => setMobileNavOpen(false)}
 										aria-current={
 											pathname === "/dashboard" ? "page" : undefined
 										}
-										className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
+										className="ui-nav-link"
 									>
 										<LayoutDashboard className="h-4 w-4" aria-hidden="true" />{" "}
 										Dashboard
@@ -252,7 +258,7 @@ function RootLayout() {
 										aria-current={
 											pathname.startsWith("/collections") ? "page" : undefined
 										}
-										className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
+										className="ui-nav-link"
 									>
 										<Layers3 className="h-4 w-4" aria-hidden="true" />{" "}
 										Collections
@@ -262,12 +268,12 @@ function RootLayout() {
 										search={{ tab: "google-sync" }}
 										onClick={() => setMobileNavOpen(false)}
 										aria-current={pathname === "/settings" ? "page" : undefined}
-										className="ui-button ui-button-quiet min-h-11 justify-start gap-2 px-3"
+										className="ui-nav-link"
 									>
 										<Settings2 className="h-4 w-4" aria-hidden="true" />{" "}
 										Settings
 									</Link>
-									<div className="border-t pt-1">
+									<div className="border-t border-white/15 pt-1">
 										<AuthNav onNavigate={() => setMobileNavOpen(false)} />
 									</div>
 								</div>
@@ -275,7 +281,7 @@ function RootLayout() {
 						</div>
 					)}
 				</nav>
-				<main className="w-full p-3 sm:p-5">
+				<main className="relative w-full">
 					<MapProvider>
 						<MapLayout />
 					</MapProvider>

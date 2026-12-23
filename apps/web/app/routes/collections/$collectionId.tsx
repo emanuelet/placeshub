@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { AddPlaceForm } from "@/components/AddPlaceForm";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { MapKey } from "@/components/MapKey";
 import { MovePlacesDialog } from "@/components/MovePlacesDialog";
 import { PlaceDetails } from "@/components/PlaceDetails";
 import { RowMenu } from "@/components/RowMenu";
@@ -108,9 +109,9 @@ function CollectionDetail() {
 	useEffect(() => {
 		const mapPlaces: MapPlace[] = (
 			savedSearch.search.data?.places ?? []
-		).flatMap((entry) => {
+		).flatMap((entry, index) => {
 			const place = toMapPlace(entry);
-			return place ? [place] : [];
+			return place ? [{ ...place, label: String(index + 1) }] : [];
 		});
 		setPlaces(mapPlaces);
 		setOnPlaceClick((place) => {
@@ -211,12 +212,9 @@ function CollectionDetail() {
 
 	return (
 		<div
-			className={`grid min-h-0 gap-3 lg:h-full ${selected ? "min-[1280px]:grid-cols-2" : ""}`}
+			className={`grid min-h-0 lg:h-full ${selected ? "lg:w-[28rem] lg:grid-rows-2 xl:w-[46rem] xl:grid-cols-[minmax(0,25rem)_minmax(0,21rem)] xl:grid-rows-1" : "lg:w-[28rem]"}`}
 		>
-			<section
-				className="ui-panel flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-4 sm:p-5"
-				aria-label="Collection places"
-			>
+			<section className="ui-dock" aria-label="Collection places">
 				<div className="space-y-3">
 					{editingTitle && manual ? (
 						<form
@@ -277,11 +275,11 @@ function CollectionDetail() {
 									<Link
 										to="/collections"
 										aria-label="Back to collections"
-										className="ui-button ui-button-quiet shrink-0 px-2"
+										className="ui-button ui-button-quiet -ml-2 shrink-0 px-2"
 									>
 										<ArrowLeft className="h-5 w-5" aria-hidden="true" />
 									</Link>
-									<h2 className="break-words pt-2 text-lg font-bold tracking-tight">
+									<h2 className="ui-page-title break-words pt-1 sm:pt-0.5">
 										{collection.title}
 									</h2>
 								</div>
@@ -301,7 +299,7 @@ function CollectionDetail() {
 								<div className="ml-auto flex shrink-0 items-center gap-1">
 									<button
 										type="button"
-										className="ui-button ui-button-primary gap-1 px-2"
+										className="ui-button ui-button-primary gap-1 px-3"
 										onClick={() => setShowAddForm(true)}
 									>
 										<Plus className="h-4 w-4" aria-hidden="true" /> Add place
@@ -479,7 +477,9 @@ function CollectionDetail() {
 					</p>
 				)}
 				<div className="flex flex-wrap items-center justify-between gap-2">
-					<h3 className="font-semibold">Places ({collectionPlaces.length})</h3>
+					<h3 className="ui-section-title">
+						Places ({collectionPlaces.length})
+					</h3>
 					{checkedIds.length > 0 && (
 						<div className="flex flex-wrap gap-1">
 							<button
@@ -550,7 +550,7 @@ function CollectionDetail() {
 					)}
 				</div>
 				{collectionPlaces.length > 0 && (
-					<label className="flex min-h-10 items-center gap-2 text-sm">
+					<label className="-my-2 flex min-h-10 items-center gap-2 text-sm">
 						<input
 							type="checkbox"
 							checked={allChecked}
@@ -574,15 +574,16 @@ function CollectionDetail() {
 								: "No places in this collection."}
 						</p>
 					)}
-				<div className="space-y-2">
-					{collectionPlaces.map((cp) => (
+				<div className="-mx-4 divide-y border-y sm:-mx-5">
+					{collectionPlaces.map((cp, index) => (
 						<div
 							key={cp.id}
-							className={`ui-list-item flex w-full min-w-0 items-start gap-2 rounded-control border bg-surface p-3 ${selectedId === cp.id ? "border-primary bg-muted" : ""}`}
+							data-selected={selectedId === cp.id}
+							className="ui-list-item ui-key-row flex w-full min-w-0 items-start gap-3 px-4 py-2 sm:px-5"
 						>
 							<input
 								type="checkbox"
-								className="mt-2 shrink-0"
+								className="mt-2.5 shrink-0"
 								aria-label={`Select ${cp.name}`}
 								checked={checkedIds.includes(cp.id)}
 								onChange={(event) =>
@@ -596,7 +597,7 @@ function CollectionDetail() {
 							<div className="min-w-0 flex-1">
 								<button
 									type="button"
-									className="w-full rounded-control p-1 text-left"
+									className="flex w-full items-start gap-3 rounded-control py-1.5 text-left"
 									aria-pressed={selectedId === cp.id}
 									onClick={() => {
 										setSelectedId(cp.id);
@@ -605,19 +606,23 @@ function CollectionDetail() {
 										if (mapPlace) flyTo(mapPlace.lat, mapPlace.lng);
 									}}
 								>
-									<span className="block break-words text-sm font-medium">
-										{cp.name}
+									<MapKey
+										index={index}
+										mapped={cp.lat !== null && cp.lng !== null}
+									/>
+									<span className="min-w-0 flex-1">
+										<span className="ui-place-name">{cp.name}</span>
+										{cp.address && (
+											<span className="mt-0.5 block break-words text-xs text-muted-foreground">
+												{cp.address}
+											</span>
+										)}
+										{cp.notes && (
+											<span className="mt-1.5 block break-words text-sm">
+												{cp.notes}
+											</span>
+										)}
 									</span>
-									{cp.address && (
-										<span className="mt-1 block break-words text-xs text-muted-foreground">
-											{cp.address}
-										</span>
-									)}
-									{cp.notes && (
-										<span className="mt-1 block break-words text-xs italic text-muted-foreground">
-											{cp.notes}
-										</span>
-									)}
 								</button>
 							</div>
 							{manual && (

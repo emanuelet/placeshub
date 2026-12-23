@@ -38,49 +38,48 @@ function Settings() {
 		<div className="space-y-5">
 			<h1 className="ui-page-title">Settings</h1>
 			<nav
-				className="flex flex-wrap gap-2 border-b pb-3"
+				className="flex gap-5 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none]"
 				aria-label="Settings tabs"
 			>
 				<Link
 					to="/settings"
 					search={{ tab: "mcp" }}
-					className={`ui-button ${tab === "mcp" ? "ui-button-primary" : "ui-button-secondary"}`}
+					className="ui-tab"
 					aria-current={tab === "mcp" ? "page" : undefined}
 				>
-					<Bot className="mr-1 h-4 w-4" aria-hidden="true" /> AI agents
+					<Bot className="h-4 w-4" aria-hidden="true" /> AI agents
 				</Link>
 				<Link
 					to="/settings"
 					search={{ tab: "place-processing" }}
-					className={`ui-button ${tab === "place-processing" ? "ui-button-primary" : "ui-button-secondary"}`}
+					className="ui-tab"
 					aria-current={tab === "place-processing" ? "page" : undefined}
 				>
-					<MapPin className="mr-1 h-4 w-4" aria-hidden="true" /> Place
-					processing
+					<MapPin className="h-4 w-4" aria-hidden="true" /> Place processing
 				</Link>
 				<Link
 					to="/settings"
 					search={{ tab: "google-sync" }}
-					className={`ui-button ${tab === "google-sync" ? "ui-button-primary" : "ui-button-secondary"}`}
+					className="ui-tab"
 					aria-current={tab === "google-sync" ? "page" : undefined}
 				>
-					<RefreshCw className="mr-1 h-4 w-4" aria-hidden="true" /> Google Sync
+					<RefreshCw className="h-4 w-4" aria-hidden="true" /> Google Sync
 				</Link>
 				<Link
 					to="/settings"
 					search={{ tab: "appearance" }}
-					className={`ui-button ${tab === "appearance" ? "ui-button-primary" : "ui-button-secondary"}`}
+					className="ui-tab"
 					aria-current={tab === "appearance" ? "page" : undefined}
 				>
-					<Palette className="mr-1 h-4 w-4" aria-hidden="true" /> Appearance
+					<Palette className="h-4 w-4" aria-hidden="true" /> Appearance
 				</Link>
 				<Link
 					to="/settings"
 					search={{ tab: "snapshots" }}
-					className={`ui-button ${tab === "snapshots" ? "ui-button-primary" : "ui-button-secondary"}`}
+					className="ui-tab"
 					aria-current={tab === "snapshots" ? "page" : undefined}
 				>
-					<Share2 className="mr-1 h-4 w-4" aria-hidden="true" /> Snapshots
+					<Share2 className="h-4 w-4" aria-hidden="true" /> Snapshots
 				</Link>
 			</nav>
 			{tab === "google-sync" ? (

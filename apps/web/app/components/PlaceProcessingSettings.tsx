@@ -90,7 +90,7 @@ export function PlaceProcessingSettings() {
 					</button>
 				</div>
 				{updateTimezone.isError && (
-					<p className="text-sm text-destructive">
+					<p className="text-sm text-danger">
 						Enter a valid IANA timezone, such as America/New_York.
 					</p>
 				)}
@@ -120,9 +120,7 @@ export function PlaceProcessingSettings() {
 					Loading processing queue...
 				</p>
 			) : error ? (
-				<p className="text-sm text-destructive">
-					Unable to load place processing.
-				</p>
+				<p className="text-sm text-danger">Unable to load place processing.</p>
 			) : jobs.length === 0 ? (
 				<div className="ui-empty-state">No places in this queue.</div>
 			) : (
@@ -145,7 +143,7 @@ export function PlaceProcessingSettings() {
 								</span>
 							</div>
 							{job.lastError && (
-								<p className="flex gap-2 text-sm text-destructive">
+								<p className="flex gap-2 text-sm text-danger">
 									<AlertTriangle className="h-4 w-4 shrink-0" />
 									{job.lastError}
 								</p>

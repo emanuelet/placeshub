@@ -37,7 +37,7 @@ function FilterSelect({
 			<span className="block">{label}</span>
 			<select
 				aria-label={label}
-				className={`ui-input min-h-10 cursor-pointer bg-surface ${value ? "border-primary/50 text-primary" : ""}`}
+				className={`ui-input min-h-10 cursor-pointer bg-surface font-normal ${value && choices[0].value === "" ? "border-primary/50 text-primary" : ""}`}
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
 			>
@@ -116,18 +116,12 @@ export function SavedSearchControls({
 	);
 
 	return (
-		<section
-			aria-label="Find saved places"
-			className="space-y-3 rounded-panel border bg-muted/40 p-3 shadow-sm sm:p-4"
-		>
-			<div>
-				<label
-					htmlFor="saved-search"
-					className="mb-1.5 block text-xs font-semibold text-foreground"
-				>
+		<section aria-label="Find saved places" className="space-y-3">
+			<div className="flex items-center gap-2">
+				<label htmlFor="saved-search" className="sr-only">
 					Search saved places
 				</label>
-				<div className="relative">
+				<div className="relative min-w-0 flex-1">
 					<span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground">
 						<Search className="h-4 w-4" aria-hidden="true" />
 					</span>
@@ -139,8 +133,8 @@ export function SavedSearchControls({
 							onQueryChange(event.target.value);
 							setShowSuggestions(true);
 						}}
-						placeholder="Name, city or address"
-						className="ui-input pl-10"
+						placeholder="Search name, city or address"
+						className="ui-input min-h-11 pl-10"
 						autoComplete="off"
 					/>
 					{showSuggestions && !selectedLocation && locations.length > 0 && (
@@ -170,16 +164,13 @@ export function SavedSearchControls({
 						</div>
 					)}
 				</div>
-			</div>
-
-			<div className="flex items-center justify-between gap-2 border-t pt-3">
 				<button
 					type="button"
 					aria-expanded={showFilters}
 					onClick={() => setShowFilters((shown) => !shown)}
-					className="flex min-h-11 items-center gap-2 rounded-control px-1 sm:min-h-9 text-sm font-semibold text-foreground hover:text-primary"
+					className="ui-button ui-button-secondary min-h-11 shrink-0 gap-2 px-3 sm:min-h-11"
 				>
-					<Filter className="h-4 w-4 text-primary" aria-hidden="true" />
+					<Filter className="h-4 w-4" aria-hidden="true" />
 					Filters
 					{activeFilters.length > 0 && (
 						<span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
@@ -191,10 +182,30 @@ export function SavedSearchControls({
 						aria-hidden="true"
 					/>
 				</button>
-				{activeFilters.length > 0 && (
+			</div>
+
+			{activeFilters.length > 0 && (
+				<div className="flex items-start justify-between gap-3">
+					<fieldset
+						aria-label="Active filters"
+						className="flex flex-wrap gap-1.5"
+					>
+						{activeFilters.map((filter) => (
+							<button
+								key={filter.key}
+								type="button"
+								aria-label={`Remove ${filter.key} filter`}
+								onClick={filter.clear}
+								className="inline-flex max-w-full items-center gap-1 rounded border border-primary/30 bg-surface px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-brand-50 dark:hover:bg-muted"
+							>
+								<span className="truncate">{filter.label}</span>
+								<X className="h-3 w-3 shrink-0" aria-hidden="true" />
+							</button>
+						))}
+					</fieldset>
 					<button
 						type="button"
-						className="text-xs font-semibold text-primary hover:underline"
+						className="min-h-7 shrink-0 text-xs font-semibold text-primary hover:underline"
 						onClick={() => {
 							onQueryChange("");
 							onFiltersChange({
@@ -206,31 +217,11 @@ export function SavedSearchControls({
 					>
 						Clear all
 					</button>
-				)}
-			</div>
-
-			{activeFilters.length > 0 && (
-				<fieldset
-					aria-label="Active filters"
-					className="flex flex-wrap gap-1.5"
-				>
-					{activeFilters.map((filter) => (
-						<button
-							key={filter.key}
-							type="button"
-							aria-label={`Remove ${filter.key} filter`}
-							onClick={filter.clear}
-							className="inline-flex max-w-full items-center gap-1 rounded-full border border-primary/30 bg-surface px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-brand-50 dark:hover:bg-muted"
-						>
-							<span className="truncate">{filter.label}</span>
-							<X className="h-3 w-3 shrink-0" aria-hidden="true" />
-						</button>
-					))}
-				</fieldset>
+				</div>
 			)}
 
 			{showFilters && (
-				<div className="space-y-3">
+				<div className="ui-fade-in space-y-3 rounded-panel bg-muted p-3">
 					<div className="grid grid-cols-2 gap-2 sm:gap-3">
 						{collections && (
 							<FilterSelect

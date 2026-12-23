@@ -84,11 +84,11 @@ export function PlaceDetails({
 	return (
 		<aside
 			ref={ref}
-			className="ui-panel ui-slide-in flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-4 sm:p-5 lg:h-full [&>*]:shrink-0"
+			className="ui-dock ui-slide-in border-t xl:border-t-0 xl:border-l lg:h-full [&>*]:shrink-0"
 			aria-label="Place details"
 		>
 			<div className="flex items-start justify-between gap-2">
-				<h2 className="text-lg font-bold break-words">{place.name}</h2>
+				<h2 className="ui-page-title break-words">{place.name}</h2>
 				<button
 					type="button"
 					className="ui-button ui-button-quiet shrink-0 px-2"
@@ -109,7 +109,7 @@ export function PlaceDetails({
 				href={googleMapsLink(place)}
 				target="_blank"
 				rel="noopener noreferrer"
-				className="ui-button ui-button-secondary w-full gap-2"
+				className="ui-button ui-button-secondary w-full justify-center gap-2"
 			>
 				<MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
 				View on Google Maps
@@ -118,7 +118,7 @@ export function PlaceDetails({
 			{place.lat != null && place.lng != null && (
 				<button
 					type="button"
-					className="ui-button ui-button-secondary w-full gap-2 lg:hidden"
+					className="ui-button ui-button-secondary w-full justify-center gap-2 lg:hidden"
 					onClick={() =>
 						document
 							.getElementById("map-panel")
@@ -214,7 +214,7 @@ export function PlaceDetails({
 					className="space-y-2 border-t pt-3 text-sm"
 					aria-label="Collections"
 				>
-					<h3 className="font-semibold">Collections</h3>
+					<h3 className="ui-section-title">Collections</h3>
 					{collections.length ? (
 						collections.map((collection) => (
 							<div key={collection.id} className="break-words">
@@ -316,7 +316,7 @@ function EditablePersonalNotes({
 	return (
 		<div className="space-y-2">
 			<div className="flex items-center justify-between gap-2">
-				<h3 className="font-semibold">Personal notes</h3>
+				<h3 className="ui-section-title">Personal notes</h3>
 				{!editing && (
 					<button
 						type="button"

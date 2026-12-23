@@ -7,7 +7,6 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
-	useRef,
 	useState,
 } from "react";
 import { useLocalStorage, useMediaQuery } from "usehooks-ts";
@@ -23,10 +22,12 @@ export interface MapPlace {
 	address?: string;
 	rating?: number;
 	notes?: string;
+	/** Number shown on the pin, matching the place's row in the list. */
+	label?: string;
 }
 
 interface MapManagerValue {
-	containerRef: React.RefObject<HTMLDivElement | null>;
+	containerRef: (container: HTMLDivElement | null) => void;
 	mapLoaded: boolean;
 	setPlaces: (places: MapPlace[]) => void;
 	setOnPlaceClick: (handler: ((place: MapPlace) => void) | null) => void;
@@ -105,7 +106,8 @@ export function buildPopupContent(place: MapPlace) {
 	container.style.minWidth = "150px";
 
 	const title = document.createElement("strong");
-	title.style.fontSize = "14px";
+	title.style.cssText =
+		"font-family: var(--font-display); font-size: 16px; font-weight: 600;";
 	title.textContent = place.name;
 	container.appendChild(title);
 
@@ -126,7 +128,7 @@ export function buildPopupContent(place: MapPlace) {
 
 	if (place.notes) {
 		const notes = document.createElement("p");
-		notes.style.cssText = "font-size: 12px; margin: 4px 0; font-style: italic;";
+		notes.style.cssText = "font-size: 12px; margin: 4px 0;";
 		notes.textContent = place.notes;
 		container.appendChild(notes);
 	}
@@ -145,10 +147,8 @@ function renderMarkers() {
 		const el = document.createElement("button");
 		el.type = "button";
 		el.setAttribute("aria-label", `Show ${place.name} on map`);
-		el.className =
-			"flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-surface bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary-hover";
-		el.innerHTML =
-			'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>';
+		el.className = "placeshub-marker";
+		el.textContent = place.label ?? "";
 
 		el.addEventListener("click", () => onPlaceClickHandler?.(place));
 
@@ -179,7 +179,9 @@ function updateMarkerSelection() {
 }
 
 export function MapProvider({ children }: { children: ReactNode }) {
-	const containerRef = useRef<HTMLDivElement>(null);
+	// State, not a ref: the container mounts late on private pages (after auth
+	// resolves), and the map has to be created when it does.
+	const [container, setContainer] = useState<HTMLDivElement | null>(null);
 	const [mapLoaded, setMapLoaded] = useState(false);
 	const [theme] = useLocalStorage("theme", "system");
 	const systemPrefersDark = useMediaQuery("(prefers-color-scheme: dark)");
@@ -187,7 +189,6 @@ export function MapProvider({ children }: { children: ReactNode }) {
 		theme === "dark" || (theme === "system" && systemPrefersDark);
 
 	useEffect(() => {
-		const container = containerRef.current;
 		if (!container || mapInstance) return;
 
 		mapInstance = createMapboxMap(container, isDarkMode);
@@ -224,7 +225,7 @@ export function MapProvider({ children }: { children: ReactNode }) {
 				setMapLoaded(false);
 			}
 		};
-	}, [isDarkMode]);
+	}, [container, isDarkMode]);
 
 	const setPlaces = useCallback((places: MapPlace[]) => {
 		currentPlaces = places;
@@ -297,7 +298,7 @@ export function MapProvider({ children }: { children: ReactNode }) {
 	return (
 		<MapManagerContext.Provider
 			value={{
-				containerRef,
+				containerRef: setContainer,
 				mapLoaded,
 				setPlaces,
 				setOnPlaceClick,

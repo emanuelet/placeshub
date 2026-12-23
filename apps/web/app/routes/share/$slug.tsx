@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
+import { MapKey } from "@/components/MapKey";
 import { PlaceDetails } from "@/components/PlaceDetails";
 import { useShare } from "@/hooks/useShares";
 import { type MapPlace, useMapManager } from "@/lib/mapContext";
@@ -31,7 +32,7 @@ function SharedView() {
 			rating?: number;
 			notes?: string;
 		}>;
-		const mapPlaces: MapPlace[] = placesSnapshot.flatMap((p) =>
+		const mapPlaces: MapPlace[] = placesSnapshot.flatMap((p, index) =>
 			typeof p.lat === "number" &&
 			Number.isFinite(p.lat) &&
 			typeof p.lng === "number" &&
@@ -45,6 +46,7 @@ function SharedView() {
 							address: p.address,
 							rating: p.rating,
 							notes: p.notes,
+							label: String(index + 1),
 						},
 					]
 				: [],
@@ -74,7 +76,7 @@ function SharedView() {
 		const unavailable =
 			error.message === "share not found" || error.message === "share expired";
 		return (
-			<div className="text-center">
+			<div className="p-8 text-center lg:w-[28rem]">
 				<h1 className="text-2xl font-bold mb-2">
 					{error.message === "share expired"
 						? "Share expired"
@@ -91,7 +93,7 @@ function SharedView() {
 
 	if (!data?.share) {
 		return (
-			<div className="text-center">
+			<div className="p-8 text-center lg:w-[28rem]">
 				<h1 className="text-2xl font-bold mb-2">Share not found</h1>
 				<p className="text-muted-foreground">
 					This share link may have expired.
@@ -115,58 +117,60 @@ function SharedView() {
 
 	return (
 		<div
-			className={`grid min-h-0 gap-3 lg:h-full ${selected ? "min-[1280px]:grid-cols-2" : ""}`}
+			className={`grid min-h-0 lg:h-full ${selected ? "lg:w-[28rem] lg:grid-rows-2 xl:w-[46rem] xl:grid-cols-[minmax(0,25rem)_minmax(0,21rem)] xl:grid-rows-1" : "lg:w-[28rem]"}`}
 		>
-			<div className="ui-panel flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-4 sm:p-5">
-				<h2 className="text-base font-bold tracking-tight">
-					Places ({placesSnapshot.length})
-				</h2>
-				<div className="space-y-3">
-					{placesSnapshot.map((p) => (
+			<div className="ui-dock">
+				<h2 className="ui-page-title">Places ({placesSnapshot.length})</h2>
+				<div className="-mx-4 divide-y border-y sm:-mx-5">
+					{placesSnapshot.map((p, index) => (
 						<div
 							key={p.id}
-							className={`w-full rounded-control border bg-surface p-3 ${selectedId === p.id ? "border-primary bg-muted" : ""}`}
+							data-selected={selectedId === p.id}
+							className="ui-key-row flex w-full items-start gap-3 px-4 py-3 sm:px-5"
 						>
-							<p className="font-medium text-sm break-words">{p.name}</p>
-							{p.address && (
-								<p className="text-xs text-muted-foreground break-words">
-									{p.address}
-								</p>
-							)}
-							{p.notes && (
-								<p className="text-xs text-muted-foreground mt-1 italic whitespace-pre-wrap break-words">
-									{p.notes}
-								</p>
-							)}
-							{typeof p.lat === "number" &&
-								Number.isFinite(p.lat) &&
-								typeof p.lng === "number" &&
-								Number.isFinite(p.lng) && (
+							<MapKey index={index} mapped={p.lat != null && p.lng != null} />
+							<div className="min-w-0 flex-1">
+								<p className="ui-place-name">{p.name}</p>
+								{p.address && (
+									<p className="text-xs text-muted-foreground break-words">
+										{p.address}
+									</p>
+								)}
+								{p.notes && (
+									<p className="mt-1.5 whitespace-pre-wrap break-words text-sm">
+										{p.notes}
+									</p>
+								)}
+								{typeof p.lat === "number" &&
+									Number.isFinite(p.lat) &&
+									typeof p.lng === "number" &&
+									Number.isFinite(p.lng) && (
+										<button
+											type="button"
+											onClick={() => {
+												setSelectedId(p.id);
+												setSelectedPlaceId(p.id);
+												if (p.lat != null && p.lng != null) flyTo(p.lat, p.lng);
+											}}
+											className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+										>
+											<MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Show
+											on map
+										</button>
+									)}
+								{(p.lat == null || p.lng == null) && (
 									<button
 										type="button"
 										onClick={() => {
 											setSelectedId(p.id);
 											setSelectedPlaceId(p.id);
-											if (p.lat != null && p.lng != null) flyTo(p.lat, p.lng);
 										}}
-										className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+										className="mt-2 text-xs font-semibold text-primary underline"
 									>
-										<MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Show
-										on map
+										Show details
 									</button>
 								)}
-							{(p.lat == null || p.lng == null) && (
-								<button
-									type="button"
-									onClick={() => {
-										setSelectedId(p.id);
-										setSelectedPlaceId(p.id);
-									}}
-									className="mt-2 text-xs font-semibold text-primary underline"
-								>
-									Show details
-								</button>
-							)}
+							</div>
 						</div>
 					))}
 				</div>
