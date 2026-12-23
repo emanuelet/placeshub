@@ -1,12 +1,4 @@
-import path from "node:path";
-import * as dotenv from "dotenv";
 import { defineConfig } from "drizzle-kit";
-
-dotenv.config({
-	path: path.resolve(__dirname, "../../.env.local"),
-	quiet: true,
-});
-dotenv.config({ path: path.resolve(__dirname, "../../.env"), quiet: true });
 
 const databaseUrl =
 	process.env.MIGRATION_DATABASE_URL ?? process.env.DATABASE_URL;

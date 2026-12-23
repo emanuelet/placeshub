@@ -294,7 +294,7 @@
 	}
 
 	.ui-button {
-		@apply inline-flex min-h-11 items-center justify-start rounded-control px-4 py-2 text-left text-sm font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-10;
+		@apply inline-flex min-h-11 items-center justify-start gap-2 rounded-control px-4 py-2 text-left text-sm font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-10;
 	}
 
 	.ui-button-primary {

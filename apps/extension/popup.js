@@ -24,6 +24,32 @@ function renderLists(lists, selectedListIds) {
   }
 }
 
+const STALE_PROGRESS_MS = 2 * 60 * 1000
+let syncing = false
+
+function renderProgress(progress) {
+  const fresh = Boolean(progress) && Date.now() - progress.updatedAt < STALE_PROGRESS_MS
+  const active = fresh || syncing
+  $('progress').hidden = !active
+  $('sync').disabled = active
+  $('sync').classList.toggle('busy', active)
+  $('sync').textContent = active ? 'Syncing…' : 'Sync now'
+  if (!active) return
+  const bar = $('progressBar')
+  if (fresh && progress.total > 0) {
+    bar.max = progress.total
+    bar.value = progress.done
+  } else {
+    bar.removeAttribute('value') // indeterminate
+  }
+  $('progressLabel').textContent = fresh ? progress.label : 'Starting…'
+}
+
+async function refreshProgress() {
+  const { syncProgress } = await extensionApi.storage.local.get('syncProgress')
+  renderProgress(syncProgress)
+}
+
 async function refresh() {
   const { appUrl, token, availableLists, selectedListIds, lastSync } =
     await extensionApi.storage.local.get([
@@ -47,6 +73,7 @@ async function refresh() {
           .join('\n')
       }`
     : 'No sync yet'
+  await refreshProgress()
 }
 
 $('settings').addEventListener('click', async () => {
@@ -58,17 +85,23 @@ $('settings').addEventListener('click', async () => {
 })
 
 $('sync').addEventListener('click', async () => {
-  $('status').textContent = 'Checking Google Maps…'
+  $('status').textContent = ''
+  syncing = true
+  renderProgress(null)
   try {
     const result = await extensionApi.runtime.sendMessage({ type: 'SYNC_NOW' })
     $('status').textContent = result.error || 'Sync finished; see results below.'
     await refresh()
   } catch (error) {
     $('status').textContent = String(error)
+  } finally {
+    syncing = false
+    await refreshProgress()
   }
 })
 
 extensionApi.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.syncProgress) renderProgress(changes.syncProgress.newValue)
   if (
     area === 'local' &&
     Object.keys(changes).some((key) =>

@@ -4,11 +4,11 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "db:generate": "drizzle-kit generate",
-    "db:check": "drizzle-kit check",
-    "db:migrate": "drizzle-kit migrate",
-    "db:pull": "drizzle-kit pull",
-    "db:studio": "drizzle-kit studio",
+    "db:generate": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit generate",
+    "db:check": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit check",
+    "db:migrate": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit migrate",
+    "db:pull": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit pull",
+    "db:studio": "pnpm --workspace-root exec varlock run -- pnpm --filter @placeshub/db exec drizzle-kit studio",
     "check": "biome check src",
     "format": "biome format --write src",
     "lint": "biome lint src",
@@ -21,16 +21,15 @@
     "./schema": "./src/schema/index.ts"
   },
   "dependencies": {
-    "drizzle-orm": "1.0.0-rc.4",
-    "postgres": "^3.4.9"
+    "drizzle-orm": "catalog:",
+    "postgres": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "*",
-    "@cloudflare/workers-types": "^5.20260925.1",
+    "@biomejs/biome": "catalog:",
+    "@cloudflare/workers-types": "catalog:",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "*",
-    "dotenv": "^18.0.3",
+    "@types/node": "catalog:",
     "drizzle-kit": "1.0.0-rc.4",
-    "typescript": "*"
+    "typescript": "catalog:"
   }
 }

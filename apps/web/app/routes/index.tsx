@@ -1,5 +1,6 @@
 import { buttonClass } from "@repo/ui/button";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { ArrowRight, Download, LogIn } from "lucide-react";
 import { MapKey } from "@/components/MapKey";
 import { useAuth } from "@/lib/auth";
 
@@ -8,7 +9,7 @@ export const Route = createFileRoute("/")({ component: Landing });
 const features = [
 	{
 		title: "Sync from Google Maps",
-		body: "The Chrome extension pulls your saved lists into PlacesHub every hour, so your bookmarks stay current without exporting anything.",
+		body: "The Chrome and Firefox extension pulls your saved lists into PlacesHub every hour, so your bookmarks stay current without exporting anything.",
 	},
 	{
 		title: "Curate collections",
@@ -133,11 +134,13 @@ function Landing() {
 								)}
 							>
 								Get started
+								<ArrowRight className="h-4 w-4" aria-hidden="true" />
 							</Link>
 							<Link
 								to="/auth/login"
 								className="ui-nav-link min-h-12 px-5 text-base text-sign-foreground md:min-h-12"
 							>
+								<LogIn className="h-4 w-4" aria-hidden="true" />
 								Sign in
 							</Link>
 						</div>
@@ -213,12 +216,23 @@ function Landing() {
 							caption="Connect securely with a revocable extension key."
 						/>
 					</div>
-					<a
-						href="https://github.com/emanuelet/placeshub/blob/main/docs/list-sync.md"
-						className={buttonClass("secondary", "min-h-11 px-6")}
-					>
-						Chrome &amp; Firefox install instructions
-					</a>
+					<div className="flex flex-wrap items-center gap-3">
+						<a
+							href="https://addons.mozilla.org/en-US/firefox/addon/placeshub-google-maps-sync/"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={buttonClass("accent", "min-h-11 px-6")}
+						>
+							<Download className="h-4 w-4" aria-hidden="true" />
+							Get the Firefox add-on
+						</a>
+						<a
+							href="https://github.com/emanuelet/placeshub/blob/main/docs/list-sync.md"
+							className={buttonClass("secondary", "min-h-11 px-6")}
+						>
+							Chrome install instructions
+						</a>
+					</div>
 				</section>
 
 				<footer className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t pt-6 text-sm text-muted-foreground">

@@ -12,6 +12,8 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import {
 	Layers3,
 	LayoutDashboard,
+	LogIn,
+	LogOut,
 	Menu,
 	Monitor,
 	Moon,
@@ -83,6 +85,7 @@ function AuthNav({ onNavigate }: { onNavigate?: () => void }) {
 					onClick={handleSignOut}
 					className="ui-nav-link w-full md:w-auto"
 				>
+					<LogOut className="h-4 w-4" aria-hidden="true" />
 					Sign out
 				</button>
 			) : (
@@ -91,6 +94,7 @@ function AuthNav({ onNavigate }: { onNavigate?: () => void }) {
 					onClick={onNavigate}
 					className="ui-nav-link w-full md:w-auto"
 				>
+					<LogIn className="h-4 w-4" aria-hidden="true" />
 					Sign in
 				</Link>
 			)}

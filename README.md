@@ -40,9 +40,9 @@ into collections with notes, and share a public map or export KML.
 
 Use Node 24 and pnpm 12.6.0. Copy `.env.example` to `.env.local` and set the
 Supabase URL and anon key, database URL, server-side Google Places API key, and
-public Mapbox token. The API loads `.env.local`; the web app reads its `VITE_`
-variables. Never put the database URL or Google Places API key in a `VITE_`
-variable.
+public Mapbox token. Varlock loads `.env` and `.env.local`; Vite exposes only
+its `VITE_` variables to browser code. Never put the database URL or Google
+Places API key in a `VITE_` variable.
 
 For local Supabase, follow the [CLI and Studio setup guide](docs/local-development.md).
 Apply the [database migrations](docs/database-migrations.md) before starting the app.

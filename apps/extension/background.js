@@ -112,10 +112,18 @@ async function readGoogle(tabId, urls) {
 let running = null
 async function syncNow() {
   if (running) return running
-  running = runSync().finally(() => {
+  running = runSync().finally(async () => {
     running = null
+    await extensionApi.storage.local.set({ syncProgress: null })
   })
   return running
+}
+
+// Live progress for the popup; done/total drive a determinate bar (total 0 = indeterminate).
+function reportProgress(label, done, total) {
+  return extensionApi.storage.local.set({
+    syncProgress: { label, done, total, updatedAt: Date.now() },
+  })
 }
 
 async function runSync() {
@@ -138,9 +146,11 @@ async function runSync() {
     'placeTemplate',
   ])
   if (!token || !appUrl) throw new Error('Connect PlacesHub in extension settings first')
+  await reportProgress('Checking Google Maps…', 0, 0)
   if (!discoveryUrl || !listTemplate)
     throw new Error('Open Google Maps → Saved and open a list to initialize sync')
   const tabId = await mapsTab()
+  await reportProgress('Finding your lists…', 0, 0)
   const [discovery] = await readGoogle(tabId, [discoveryUrl])
   const lists = parseLists(discovery)
   await extensionApi.storage.local.set({ availableLists: lists })
@@ -148,7 +158,15 @@ async function runSync() {
     (list) => !Array.isArray(selectedListIds) || selectedListIds.includes(list.sourceListId),
   )
   const results = []
-  for (const list of selected) {
+  for (const [index, list] of selected.entries()) {
+    // Each list owns one equal slice of the bar: read, details, upload.
+    const progress = (label, fraction) =>
+      reportProgress(
+        `${label} (${index + 1}/${selected.length})`,
+        (index + fraction) / selected.length,
+        1,
+      )
+    await progress(`Reading ${list.title}`, 0.05)
     let requestKind = 'shared'
     try {
       const captured = listTemplates?.[list.sourceListId]
@@ -168,6 +186,10 @@ async function runSync() {
       if (placeTemplate) {
         for (let offset = 0; offset < snapshot.places.length; offset += 3) {
           const batch = snapshot.places.slice(offset, offset + 3)
+          await progress(
+            `Fetching details for ${list.title}: ${Math.min(offset + 3, snapshot.places.length)}/${snapshot.places.length} places`,
+            0.1 + 0.8 * (offset / snapshot.places.length),
+          )
           await Promise.all(
             batch.map(async (place) => {
               if (!place.sourcePlaceId.startsWith('maps:cid:')) return
@@ -188,6 +210,7 @@ async function runSync() {
           )
         }
       }
+      await progress(`Uploading ${list.title}`, 0.9)
       const upload = await fetch(`${appUrl}/api/sync/snapshots`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
